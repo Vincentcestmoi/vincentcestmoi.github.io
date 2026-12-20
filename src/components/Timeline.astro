@@ -1,0 +1,46 @@
+---
+import { type Lang, tr } from '../i18n';
+import type { TimelineItem } from '../data/profile';
+interface Props { items: TimelineItem[]; lang: Lang }
+const { items, lang } = Astro.props;
+---
+<ol class="timeline">
+  {items.map((it) => (
+    <li class="reveal">
+      <p class="when mono">{tr(it.period, lang)}</p>
+      <div class="what">
+        <h3>{tr(it.title, lang)} {it.tag && <span class="chip">{tr(it.tag, lang)}</span>}</h3>
+        <p class="where">{tr(it.place, lang)}</p>
+        {it.description && <p class="desc">{tr(it.description, lang)}</p>}
+        {it.bullets && (
+          <ul class="bullets">{it.bullets.map((b) => <li>{tr(b, lang)}</li>)}</ul>
+        )}
+        {it.highlight && <p class="hl">★ {tr(it.highlight, lang)}</p>}
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .timeline { list-style: none; margin: 0; padding: 0; position: relative; }
+  .timeline::before { content: ''; position: absolute; left: 180px; top: 10px; bottom: 10px; width: 1px; background: var(--line); }
+  li { display: grid; grid-template-columns: 180px 1fr; gap: 0 36px; padding: 0 0 36px; position: relative; }
+  li::after { content: ''; position: absolute; left: 175px; top: 9px; width: 11px; height: 11px; border-radius: 50%; background: var(--paper); border: 2px solid var(--accent); }
+  li:last-child { padding-bottom: 0; }
+  .when { color: var(--ink-3); margin: 3px 0 0; text-align: right; padding-right: 8px; }
+  h3 { margin: 0 0 2px; font-size: 1.25rem; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .where { color: var(--accent); font-weight: 500; margin: 0 0 8px; font-size: 0.95rem; }
+  .desc { color: var(--ink-2); margin: 0 0 8px; max-width: 64ch; }
+  .bullets { margin: 0 0 8px; padding-left: 1.1em; color: var(--ink-2); font-size: 0.95rem; columns: 2; column-gap: 28px; }
+  .bullets li { display: list-item; padding: 0; margin: 0 0 4px; }
+  .bullets li::after { content: none; }
+  .bullets li::marker { color: var(--accent); }
+  .hl { display: inline-block; margin: 0; font-weight: 600; font-size: 0.92rem; background: color-mix(in srgb, var(--accent-2) 14%, transparent); color: var(--accent-2); padding: 4px 10px; border-radius: 6px; }
+  @media (max-width: 720px) {
+    .timeline::before { left: 5px; }
+    li { grid-template-columns: 1fr; padding-left: 28px; }
+    li::after { left: 0; }
+    .when { text-align: left; margin-bottom: 4px; }
+    .bullets { columns: 1; }
+  }
+</style>

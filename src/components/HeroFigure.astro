@@ -1,0 +1,72 @@
+---
+// Figure signature : un polytope de solutions réalisables, la droite d'objectif qui glisse
+// et le chemin du simplexe de sommet en sommet jusqu'à l'optimum. Animation CSS pure.
+import { Image } from 'astro:assets';
+import portrait from '../assets/portrait.jpg';
+interface Props { alt: string; caption: string; st: string }
+const { alt, caption, st } = Astro.props;
+---
+<figure class="hero-fig">
+  <svg class="lp" viewBox="0 0 420 420" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <clipPath id="poly-clip"><path d="M60 330 L80 140 L200 60 L345 120 L370 300 L240 365 Z" /></clipPath>
+    </defs>
+    <!-- contraintes (droites prolongées) -->
+    <g class="constraints">
+      <path d="M52 410 L88 60" /><path d="M20 196 L260 36" /><path d="M140 20 L410 136" />
+      <path d="M335 40 L385 410" /><path d="M410 270 L160 400" /><path d="M10 290 L310 400" />
+    </g>
+    <!-- région réalisable -->
+    <path class="region" d="M60 330 L80 140 L200 60 L345 120 L370 300 L240 365 Z" />
+    <!-- points entiers -->
+    <g class="lattice" clip-path="url(#poly-clip)">
+      {Array.from({ length: 13 }, (_, i) => Array.from({ length: 13 }, (_, j) => <circle cx={40 + i * 28} cy={40 + j * 28} r="1.8" />))}
+    </g>
+    <!-- droite d'objectif qui glisse -->
+    <g class="objective"><path d="M-174 -60 L138 460" /></g>
+    <!-- chemin du simplexe -->
+    <path class="simplex" d="M60 330 L80 140 L200 60 L345 120" pathLength="1" />
+    <circle class="v v0" cx="60" cy="330" r="5" />
+    <circle class="v v1" cx="80" cy="140" r="5" />
+    <circle class="v v2" cx="200" cy="60" r="5" />
+    <circle class="opt" cx="345" cy="120" r="8" />
+    <text class="note" x="356" y="108">x*</text>
+    <text class="note small" x="16" y="28">max cᵀx  {st}  Ax ≤ b</text>
+  </svg>
+  <div class="portrait">
+    <Image src={portrait} alt={alt} widths={[280, 420, 560]} sizes="(max-width: 900px) 46vw, 280px" loading="eager" fetchpriority="high" />
+  </div>
+  <figcaption class="mono">{caption}</figcaption>
+</figure>
+
+<style>
+  .hero-fig { position: relative; margin: 0; aspect-ratio: 1; width: 100%; max-width: 480px; justify-self: center; }
+  .lp { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+  .constraints path { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 6; opacity: 0.55; }
+  .region { fill: color-mix(in srgb, var(--accent) 9%, transparent); stroke: var(--accent); stroke-width: 1.8; }
+  .lattice circle { fill: var(--accent); opacity: 0.35; }
+  .objective path { stroke: var(--accent-2); stroke-width: 1.6; stroke-dasharray: 10 6; }
+  .objective { animation: slide 7s var(--ease) infinite; }
+  .simplex { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 7s var(--ease) infinite; }
+  .v { fill: var(--paper); stroke: var(--accent); stroke-width: 2.2; }
+  .opt { fill: var(--accent-2); animation: pulse 7s ease-in-out infinite; transform-origin: 345px 120px; transform-box: view-box; }
+  .note { font: italic 500 20px var(--serif); fill: var(--accent-2); }
+  .note.small { font: 500 12px var(--mono); fill: var(--ink-3); font-style: normal; }
+
+  @keyframes slide { 0%, 8% { transform: translate(0, 0); } 60%, 100% { transform: translate(411px, 0); } }
+  @keyframes draw { 0%, 10% { stroke-dashoffset: 1; } 62%, 92% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0.4; } }
+  @keyframes pulse { 0%, 55% { transform: scale(0.6); opacity: 0.4; } 64% { transform: scale(1.5); opacity: 1; } 72%, 100% { transform: scale(1); opacity: 1; } }
+
+  .portrait {
+    position: absolute; width: 44%; aspect-ratio: 4 / 5; left: 6%; bottom: 4%;
+    border-radius: 18px; overflow: hidden; border: 6px solid var(--card); box-shadow: var(--shadow);
+    rotate: -3deg; transition: rotate 0.5s var(--ease);
+  }
+  .portrait:hover { rotate: 0deg; }
+  .portrait :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  figcaption { position: absolute; right: 2%; bottom: 0; color: var(--ink-3); font-size: 0.72rem; }
+  @media (prefers-reduced-motion: reduce) {
+    .simplex { stroke-dashoffset: 0; }
+    .objective { transform: translate(411px, 0); }
+  }
+</style>

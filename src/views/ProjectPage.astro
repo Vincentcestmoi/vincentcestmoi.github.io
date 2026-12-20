@@ -1,0 +1,105 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Motif from '../components/Motif.astro';
+import { Image } from 'astro:assets';
+import { type Lang, tr, ui, url, projectUrl } from '../i18n';
+import { type Project, getProjects, themeLabels } from '../lib/projects';
+
+interface Props { project: Project; lang: Lang }
+const { project, lang } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+
+const all = await getProjects(lang);
+const i = all.findIndex((p) => p.slug === project.slug);
+const prev = all[i - 1];
+const next = all[i + 1];
+---
+<Base lang={lang} title={d.title} description={d.summary}>
+  <article class="section">
+    <div class="container">
+      <a class="back mono" href={url('projects', lang)}>{tr(ui.backToProjects, lang)}</a>
+      <header class="phead">
+        <div>
+          <ul class="tags">{d.themes.map((t) => <li class="chip">{tr(themeLabels[t], lang)}</li>)}</ul>
+          <h1>{d.title}</h1>
+          <p class="lead">{d.summary}</p>
+        </div>
+        <div class:list={['art card', { photo: d.cover }]}>
+          {d.cover ? <Image src={d.cover} alt="" widths={[480, 800, 1100]} sizes="(max-width: 900px) 92vw, 460px" /> : <Motif name={d.motif} />}
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="facts card">
+          <dl>
+            <div><dt class="mono">{tr(ui.year, lang)}</dt><dd>{d.year}</dd></div>
+            <div><dt class="mono">{tr(ui.context, lang)}</dt><dd>{d.team}</dd></div>
+            {d.members.length > 0 && (
+              <div><dt class="mono">{tr(ui.team, lang)}</dt><dd><ul class="links">{d.members.map((m) => <li>{m.href ? <a href={m.href} target="_blank" rel="noopener">{m.name} ↗</a> : m.name}</li>)}</ul></dd></div>
+            )}
+            <div><dt class="mono">{tr(ui.stack, lang)}</dt><dd><ul class="stack">{d.stack.map((s) => <li class="chip outline">{s}</li>)}</ul></dd></div>
+            {d.links.length > 0 && (
+              <div><dt class="mono">{tr(ui.links, lang)}</dt><dd><ul class="links">{d.links.map((l) => <li><a href={l.href} target="_blank" rel="noopener">{l.label} ↗</a></li>)}</ul></dd></div>
+            )}
+          </dl>
+        </aside>
+        <div class="prose">
+          <Content />
+          {d.gallery.length > 0 && (
+            <section class="gallery" aria-label="Captures d’écran">
+              <h2>En images</h2>
+              {d.gallery.map((g) => (
+                <figure>
+                  <a href={g.src.src} target="_blank" rel="noopener"><Image src={g.src} alt={g.alt} widths={[640, 1000, 1400]} sizes="(max-width: 900px) 92vw, 680px" /></a>
+                  {g.caption && <figcaption class="mono">{g.caption}</figcaption>}
+                </figure>
+              ))}
+            </section>
+          )}
+        </div>
+      </div>
+
+      <nav class="pn" aria-label="Projets">
+        {prev ? <a class="pn-a" href={projectUrl(prev.slug, lang)}><span class="mono">← {tr(ui.prev, lang)}</span><strong>{prev.data.title}</strong></a> : <span />}
+        {next ? <a class="pn-a right" href={projectUrl(next.slug, lang)}><span class="mono">{tr(ui.next, lang)} →</span><strong>{next.data.title}</strong></a> : <span />}
+      </nav>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .back { display: inline-block; margin-bottom: 28px; text-decoration: none; color: var(--ink-3); }
+  .back:hover { color: var(--accent); }
+  .phead { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: center; margin-bottom: 56px; }
+  .tags { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 16px; flex-wrap: wrap; }
+  h1 { font-size: clamp(2.2rem, 4.6vw, 3.4rem); }
+  .art { padding: 32px; background: var(--paper-2); }
+  .art.photo { padding: 0; overflow: hidden; }
+  .art.photo :global(img) { width: 100%; height: auto; display: block; aspect-ratio: 16 / 10; object-fit: cover; }
+  .gallery { margin-top: 3em; }
+  .gallery figure { margin: 0 0 28px; }
+  .gallery :global(img) { width: 100%; height: auto; border-radius: var(--radius-sm); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .gallery figcaption { color: var(--ink-3); margin-top: 8px; font-size: 0.78rem; }
+  .layout { display: grid; grid-template-columns: 260px 1fr; gap: 56px; align-items: start; }
+  .facts { position: sticky; top: 96px; padding: 20px 22px; }
+  dl { margin: 0; display: grid; gap: 18px; }
+  dt { text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-3); font-size: 0.7rem; margin-bottom: 4px; }
+  dd { margin: 0; font-size: 0.95rem; }
+  .stack, .links { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .links { flex-direction: column; }
+  .prose { max-width: 68ch; }
+  .prose :global(h2:first-child) { margin-top: 0; }
+  .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 72px; padding-top: 32px; border-top: 1px solid var(--line); }
+  .pn-a { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; background: var(--card); transition: border-color 0.2s, transform 0.3s var(--ease); }
+  .pn-a:hover { border-color: var(--accent); transform: translateY(-2px); color: inherit; }
+  .pn-a span { color: var(--ink-3); font-size: 0.78rem; }
+  .pn-a strong { font-family: var(--serif); font-size: 1.15rem; font-weight: 500; }
+  .right { text-align: right; }
+  @media (max-width: 900px) {
+    .phead, .layout { grid-template-columns: 1fr; gap: 28px; }
+    .facts { position: static; }
+    .pn { grid-template-columns: 1fr; }
+  }
+</style>

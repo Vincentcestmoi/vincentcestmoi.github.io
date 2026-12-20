@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { type Lang, tr, ui, url } from '../i18n';
+import { getProjects, themeLabels } from '../lib/projects';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const projects = await getProjects(lang);
+const themes = [...new Set(projects.flatMap((p) => p.data.themes))];
+---
+<Base lang={lang} title={tr(ui.allProjects, lang)}>
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">{tr(ui.nav.projects, lang)}</span>
+        <h1>{tr(ui.allProjects, lang)}</h1>
+        <p class="lead">{tr(ui.allProjectsLead, lang)}</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filtres">
+        <button type="button" class="f on" data-f="all" aria-pressed="true">{tr(ui.filterAll, lang)} <span>{projects.length}</span></button>
+        {themes.map((t) => (
+          <button type="button" class="f" data-f={t} aria-pressed="false">{tr(themeLabels[t], lang)} <span>{projects.filter((p) => p.data.themes.includes(t)).length}</span></button>
+        ))}
+      </div>
+      <div class="grid" id="grid">
+        {projects.map((p) => <ProjectCard project={p} lang={lang} />)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filters .f');
+  const cards = document.querySelectorAll<HTMLElement>('#grid > .pcard');
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      const f = b.dataset.f!;
+      buttons.forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+      cards.forEach((c) => { c.hidden = f !== 'all' && !(c.dataset.themes ?? '').split(' ').includes(f); });
+    }),
+  );
+</script>
+
+<style>
+  h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+  .f { font: 500 0.88rem var(--sans); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); cursor: pointer; transition: all 0.2s; }
+  .f span { font-family: var(--mono); font-size: 0.75rem; opacity: 0.6; margin-left: 4px; }
+  .f:hover { border-color: var(--accent); color: var(--ink); }
+  .f.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; }
+  .grid > :global([hidden]) { display: none; }
+</style>

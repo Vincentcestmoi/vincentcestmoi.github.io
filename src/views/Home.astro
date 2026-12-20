@@ -1,0 +1,271 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroFigure from '../components/HeroFigure.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Timeline from '../components/Timeline.astro';
+import { Image } from 'astro:assets';
+import portraitBw from '../assets/portrait-bw.jpg';
+import { type Lang, tr, ui, url, asset } from '../i18n';
+import { profile, education, experiences, engagement, skills, languages, events, interests, cmiExplainer } from '../data/profile';
+import { getProjects } from '../lib/projects';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (v: Parameters<typeof tr>[0]) => tr(v, lang);
+const projects = await getProjects(lang);
+const featured = projects.filter((p) => p.data.featured).slice(0, 3);
+const fr = lang === 'fr';
+---
+<Base lang={lang}>
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        {profile.availability.show && (
+          <p class="avail"><span class="dot" aria-hidden="true"></span>{t(ui.available)} · {t(ui.from)} {t(profile.availability.date)}</p>
+        )}
+        <h1>Vincent<br /><em>Bruneau</em></h1>
+        <p class="headline">{t(profile.headline)}</p>
+        <p class="pitch">{t(profile.pitch)}</p>
+        <div class="cta">
+          <a class="btn primary" href={url('home', lang, 'projets')}>{t(ui.seeProjects)}
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          {profile.cvPdf
+            ? <a class="btn" href={asset(profile.cvPdf)} download>{t(ui.downloadCv)}</a>
+            : <a class="btn" href={url('home', lang, 'contact')}>{t(ui.contactMe)}</a>}
+        </div>
+        <ul class="facts">
+          {profile.keyFacts.map((f) => (
+            <li><strong>{f.value}</strong><span>{t(f.label)}</span></li>
+          ))}
+        </ul>
+      </div>
+      <HeroFigure alt={fr ? 'Portrait de Vincent Bruneau' : 'Portrait of Vincent Bruneau'} caption={fr ? 'fig. 1 · chercher l’optimum' : 'fig. 1 · seeking the optimum'} st={fr ? 's.c.' : 's.t.'} />
+    </div>
+  </section>
+
+  <!-- ============ PROJETS ============ -->
+  <section class="section" id="projets">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">01 · {t(ui.nav.projects)}</span>
+        <h2>{t(ui.featured)}</h2>
+        <p class="lead">{fr
+          ? 'Modéliser, résoudre, mesurer : trois projets qui résument ma façon d’aborder un problème.'
+          : 'Model, solve, measure: three projects that sum up how I approach a problem.'}</p>
+      </div>
+      <div class="featured">
+        {featured.map((p, i) => <ProjectCard project={p} lang={lang} large={i === 0} />)}
+      </div>
+      <p class="all"><a class="btn" href={url('projects', lang)}>{t(ui.allProjects)} ({projects.length}) →</a></p>
+    </div>
+  </section>
+
+  <!-- ============ PARCOURS ============ -->
+  <section class="section" id="parcours">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">02 · {t(ui.nav.path)}</span>
+        <h2>{fr ? 'Formation' : 'Education'}</h2>
+        <p class="lead">{t(cmiExplainer)}</p>
+      </div>
+      <Timeline items={education} lang={lang} />
+    </div>
+  </section>
+
+  <!-- ============ EXPÉRIENCES ============ -->
+  <section class="section" id="experiences">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">03 · {t(ui.nav.experience)}</span>
+        <h2>{fr ? 'Expériences & engagement' : 'Experience & volunteering'}</h2>
+        <p class="lead">{fr
+          ? 'Des emplois d’été à l’hôpital et des années de bénévolat : de la rigueur, du contact humain, et le goût d’organiser des choses avec les autres.'
+          : 'Summer jobs at a hospital and years of volunteering: rigour, people skills, and a taste for organising things with others.'}</p>
+      </div>
+      <div class="two-col">
+        <div>
+          <h3 class="col-title mono">{fr ? 'Emplois' : 'Jobs'}</h3>
+          <Timeline items={experiences} lang={lang} />
+        </div>
+        <div>
+          <h3 class="col-title mono">{fr ? 'Engagement associatif' : 'Volunteering'}</h3>
+          <Timeline items={engagement} lang={lang} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMPÉTENCES ============ -->
+  <section class="section" id="competences">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">04 · {t(ui.nav.skills)}</span>
+        <h2>{fr ? 'Boîte à outils' : 'Toolbox'}</h2>
+      </div>
+      <div class="skills">
+        {skills.map((s) => (
+          <div class="skill card reveal">
+            <h3>{t(s.title)}</h3>
+            <ul>{s.items.map((i) => <li>{typeof i === 'string' ? i : t(i)}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ À PROPOS ============ -->
+  <section class="section" id="a-propos">
+    <div class="container about">
+      <div class="about-photo reveal">
+        <Image src={portraitBw} alt={fr ? 'Vincent Bruneau, portrait en noir et blanc' : 'Vincent Bruneau, black and white portrait'} widths={[360, 540, 720]} sizes="(max-width: 900px) 80vw, 360px" />
+      </div>
+      <div>
+        <div class="section-head">
+          <span class="eyebrow">05 · {t(ui.nav.about)}</span>
+          <h2>{fr ? 'En dehors des équations' : 'Beyond the equations'}</h2>
+        </div>
+        <ul class="interests">
+          {interests.map((i) => (
+            <li class="reveal"><span class="ico" aria-hidden="true">{i.icon}</span><div><strong>{t(i.title)}</strong><p>{t(i.detail)}</p></div></li>
+          ))}
+        </ul>
+        <div class="about-grid">
+          <div>
+            <h3 class="col-title mono">{t(ui.languages)}</h3>
+            <ul class="langs">
+              {languages.map((l) => (
+                <li><span class="lname">{t(l.name)}</span><span class="lbar" style={`--p:${l.pct}%`}></span><span class="llvl">{t(l.level)}</span></li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 class="col-title mono">{t(ui.events)}</h3>
+            <ul class="events">
+              {events.map((e) => (
+                <li><span class="mono year">{e.year}</span><div><strong>{t(e.title)}</strong>{e.detail && <p>{t(e.detail)}</p>}</div></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section class="section contact" id="contact">
+    <div class="container narrow center">
+      <span class="eyebrow">06 · {t(ui.nav.contact)}</span>
+      <h2>Travaillons ensemble</h2>
+      <p class="lead">Je cherche d’abord un <strong>stage de M1 de {profile.internship.duration}</strong> à partir du {profile.internship.from}, à {profile.internship.where}. Je reste aussi ouvert aux échanges sur une alternance, une thèse ou un premier emploi.</p>
+      <ul class="topics">{profile.internship.topics.map((x) => <li class="chip">{x}</li>)}</ul>
+      {profile.contact.showEmail && (
+        <div class="mail">
+          <a class="mail-link" href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a>
+          <button class="btn" type="button" id="copy-mail" data-mail={profile.contact.email} data-done={t(ui.copied)}>{t(ui.copyEmail)}</button>
+        </div>
+      )}
+      <ul class="socials">
+        <li><a class="btn" href={profile.contact.linkedin} target="_blank" rel="me noopener">LinkedIn ↗</a></li>
+        <li><a class="btn" href={profile.contact.github} target="_blank" rel="me noopener">GitHub ↗</a></li>
+        {profile.cvPdf && <li><a class="btn" href={asset(profile.cvPdf)} download>{t(ui.downloadCv)} ↓</a></li>}
+      </ul>
+      <p class="muted mono loc">📍 {t(profile.location)}</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const b = document.getElementById('copy-mail');
+  b?.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(b.dataset.mail ?? '');
+    const old = b.textContent;
+    b.textContent = b.dataset.done ?? '✓';
+    setTimeout(() => (b.textContent = old), 1800);
+  });
+</script>
+
+<style>
+  /* HERO */
+  .hero { padding: clamp(28px, 6vw, 72px) 0 clamp(56px, 8vw, 100px); }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .avail { display: inline-flex; align-items: center; gap: 10px; font: 500 0.82rem var(--mono); color: var(--accent); background: var(--accent-soft); padding: 7px 14px; border-radius: 999px; margin-bottom: 24px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 var(--accent); animation: ping 2.2s infinite; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); } 80%, 100% { box-shadow: 0 0 0 10px transparent; } }
+  h1 { margin-bottom: 0.25em; }
+  h1 em { font-style: italic; color: var(--accent); }
+  .headline { font: 500 1.05rem var(--mono); color: var(--ink-2); margin-bottom: 1.2em; }
+  .pitch { font-size: 1.1rem; color: var(--ink-2); max-width: 56ch; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 36px; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 28px; list-style: none; padding: 22px 0 0; margin: 0; border-top: 1px solid var(--line); }
+  .facts li { display: flex; flex-direction: column; }
+  .facts strong { font: 500 1.9rem/1.1 var(--serif); color: var(--ink); }
+  .facts span { font-size: 0.85rem; color: var(--ink-3); }
+
+  /* PROJETS */
+  .featured { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .featured > :global(.large) { grid-column: span 2; flex-direction: row; }
+  .featured > :global(.large .art) { flex: 0 0 46%; display: grid; place-items: center; padding: 40px 36px; border-bottom: 0; border-right: 1px solid var(--line); }
+  .featured > :global(.large .art .motif) { max-height: 220px; }
+  .featured > :global(.large .body) { padding: 36px 36px 32px; justify-content: center; }
+  .all { margin-top: 32px; text-align: center; }
+
+  /* EXPÉRIENCES */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .two-col :global(.timeline::before) { left: 112px; }
+  .two-col :global(.timeline > li) { grid-template-columns: 112px 1fr; gap: 0 28px; }
+  .two-col :global(.timeline > li::after) { left: 107px; }
+  .col-title { text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-3); font-size: 0.75rem; margin: 0 0 24px; }
+
+  /* COMPÉTENCES */
+  .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .skill { padding: 22px 24px; }
+  .skill h3 { font-size: 1.15rem; margin-bottom: 14px; }
+  .skill ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill li { font-size: 0.9rem; padding: 5px 11px; border-radius: 8px; background: var(--paper-2); border: 1px solid var(--line); }
+
+  /* À PROPOS */
+  .about { display: grid; grid-template-columns: 360px 1fr; gap: clamp(32px, 6vw, 72px); align-items: start; }
+  .about-photo { position: sticky; top: 100px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); rotate: 1.5deg; }
+  .about-photo :global(img) { width: 100%; height: auto; filter: contrast(1.02); }
+  .interests { list-style: none; margin: 0 0 40px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; }
+  .interests li { display: flex; gap: 14px; }
+  .ico { flex: none; width: 42px; height: 42px; display: grid; place-items: center; font-size: 1.3rem; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+  .interests strong { display: block; font-family: var(--serif); font-size: 1.12rem; font-weight: 600; }
+  .interests p { margin: 2px 0 0; color: var(--ink-2); font-size: 0.93rem; }
+  .about-grid { display: grid; grid-template-columns: 0.8fr 1.5fr; gap: 40px; padding-top: 32px; border-top: 1px solid var(--line); }
+  .langs, .events { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .langs li { display: grid; grid-template-columns: 90px 1fr; gap: 2px 12px; align-items: center; }
+  .lname { font-weight: 600; }
+  .lbar { height: 6px; border-radius: 6px; background: var(--line); position: relative; overflow: hidden; }
+  .lbar::after { content: ''; position: absolute; inset: 0; width: var(--p); background: var(--accent); border-radius: inherit; }
+  .llvl { grid-column: 2; font-size: 0.82rem; color: var(--ink-3); }
+  .events li { display: grid; grid-template-columns: 52px 1fr; gap: 12px; }
+  .year { color: var(--accent); padding-top: 2px; }
+  .events p { margin: 0; font-size: 0.9rem; color: var(--ink-2); }
+
+  /* CONTACT */
+  .contact { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 7%, transparent)); }
+  .center { text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .center .lead { margin-inline: auto; }
+  .mail { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; margin: 18px 0 22px; }
+  .mail-link { font: 500 clamp(1.3rem, 3.4vw, 2rem) var(--serif); text-decoration-thickness: 1px; word-break: break-all; }
+  .topics { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; list-style: none; padding: 0; margin: 6px 0 28px; }
+  .socials { display: flex; gap: 10px; list-style: none; padding: 0; margin: 0 0 20px; flex-wrap: wrap; justify-content: center; }
+  .loc { margin: 0; }
+
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-grid :global(.hero-fig) { max-width: 340px; order: -1; margin-bottom: -12px; }
+    .facts strong { font-size: 1.5rem; }
+    .facts span { font-size: 0.78rem; line-height: 1.35; }
+    .featured { grid-template-columns: 1fr; }
+    .featured > :global(.large) { grid-column: auto; flex-direction: column; }
+    .featured > :global(.large .art) { border-right: 0; border-bottom: 1px solid var(--line); }
+    .two-col { grid-template-columns: 1fr; }
+    .about { grid-template-columns: 1fr; }
+    .about-photo { position: static; max-width: 320px; }
+    .interests, .about-grid { grid-template-columns: 1fr; }
+  }
+</style>

@@ -1,0 +1,46 @@
+---
+import Motif from './Motif.astro';
+import { Image } from 'astro:assets';
+import { type Lang, projectUrl, tr, ui } from '../i18n';
+import { type Project, themeLabels } from '../lib/projects';
+interface Props { project: Project; lang: Lang; large?: boolean }
+const { project, lang, large = false } = Astro.props;
+const d = project.data;
+---
+<article class:list={['pcard', 'card', 'reveal', { large }]} data-themes={d.themes.join(' ')}>
+  <a href={projectUrl(project.slug, lang)} class="stretch" aria-label={`${tr(ui.readMore, lang)} : ${d.title}`}></a>
+  <div class:list={['art', { photo: d.cover }]}>
+    {d.cover ? <Image src={d.cover} alt="" widths={[400, 700]} sizes="(max-width: 900px) 92vw, 520px" /> : <Motif name={d.motif} />}
+  </div>
+  <div class="body">
+    <p class="meta mono"><span>{d.year}</span><span aria-hidden="true">·</span><span>{d.team}</span></p>
+    <h3>{d.title}</h3>
+    <p class="summary">{d.summary}</p>
+    <ul class="tags" aria-label="Thèmes">
+      {d.themes.map((t) => <li class="chip">{tr(themeLabels[t], lang)}</li>)}
+      {d.stack.slice(0, large ? 4 : 3).map((s) => <li class="chip outline">{s}</li>)}
+    </ul>
+    <span class="more mono" aria-hidden="true">{tr(ui.readMore, lang)} →</span>
+  </div>
+</article>
+
+<style>
+  .pcard { position: relative; display: flex; flex-direction: column; overflow: hidden; transition: transform 0.35s var(--ease), border-color 0.3s; }
+  .pcard:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .pcard:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .stretch { position: absolute; inset: 0; z-index: 2; }
+  .stretch:focus-visible { outline: none; }
+  .art { background: var(--paper-2); border-bottom: 1px solid var(--line); padding: 22px 28px; }
+  .art :global(.motif) { max-height: 150px; transition: transform 0.6s var(--ease); }
+  .art.photo { padding: 0; aspect-ratio: 16 / 9; overflow: hidden; }
+  .art.photo :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
+  .pcard:hover .art.photo :global(img) { transform: scale(1.04); }
+  .pcard:hover .art :global(.motif) { transform: scale(1.04); }
+  .body { padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .meta { display: flex; gap: 8px; color: var(--ink-3); margin: 0; flex-wrap: wrap; }
+  h3 { margin: 0; font-size: 1.35rem; }
+  .summary { color: var(--ink-2); margin: 0; font-size: 0.96rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 4px 0 0; }
+  .more { margin-top: auto; padding-top: 8px; color: var(--accent); font-weight: 600; }
+  .large h3 { font-size: 1.6rem; }
+</style>

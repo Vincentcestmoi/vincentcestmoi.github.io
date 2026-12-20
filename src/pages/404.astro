@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { ui, url } from '../i18n';
+---
+<Base lang="fr" title="404">
+  <section class="section">
+    <div class="container narrow nf">
+      <p class="eyebrow">Erreur 404 · infaisable</p>
+      <h1>Aucune solution réalisable.</h1>
+      <p class="lead">{ui.notFound.fr}</p>
+      <p><a class="btn primary" href={url('home', 'fr')}>{ui.backHome.fr}</a></p>
+    </div>
+  </section>
+</Base>
+<style>.nf { padding: 8vh 0; } .nf p a { margin: 4px 6px 0 0; }</style>
