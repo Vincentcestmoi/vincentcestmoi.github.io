@@ -24,7 +24,7 @@ Dans **Net**, chaque case d'une grille contient un morceau de câble : une extr�
 
 ## Le projet
 
-L'UE *Projet technologique* (septembre 2024 à juillet 2025) était organisée comme une **commande** : un cahier des charges, des versions successives à livrer (v0, v1, v2) et des retours à intégrer. Nous avons livré :
+L'UE *Projet technologique* (septembre 2024 à juillet 2025) était organisée comme une **commande** dont les enseignants jouaient le client : un cahier des charges, des versions successives à livrer (v0, v1, v2) et des retours à intégrer. Nous avons livré :
 
 - une **bibliothèque C99** à l'API opaque, avec annulation et rétablissement, et sauvegarde et chargement de parties ;
 - **33 tests automatisés** (CTest, Valgrind) ;

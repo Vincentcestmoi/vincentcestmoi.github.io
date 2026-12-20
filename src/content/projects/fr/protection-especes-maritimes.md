@@ -13,6 +13,8 @@ members:
   - name: Aloyse Arnaud
     href: https://github.com/aloyse33
   - name: Lucien Glasson
+    href: https://github.com/lulu-froid
+    linkedin: https://fr.linkedin.com/in/lucien-glasson-816262288
 gallery:
   - src: ../../../assets/projects/poissons-1.png
     alt: "Carte 30 × 30 : terre en marron, densité de poissons en bleu, 9 cases sécurisées en jaune"

@@ -20,10 +20,22 @@ const projects = defineCollection({
     // Image de couverture (sinon le motif dessiné est utilisé) et galerie de captures.
     cover: image().optional(),
     gallery: z.array(z.object({ src: image(), alt: z.string(), caption: z.string().optional() })).default([]),
-    members: z.array(z.object({ name: z.string(), href: z.string().optional() })).default([]),
+    // href : profil GitHub ; linkedin : profil LinkedIn, s'il est public.
+    members: z.array(z.object({ name: z.string(), href: z.string().optional(), linkedin: z.string().optional() })).default([]),
     links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
     draft: z.boolean().default(false),
   }),
 });
 
-export const collections = { projects };
+// Écriture : un fichier par chapitre, src/content/ecriture/<histoire>/<chapitre>.md
+// (texte de l'auteur reproduit tel quel, converti depuis ses fichiers .txt).
+const chapters = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/ecriture' }),
+  schema: z.object({
+    title: z.string(),
+    number: z.number(), // ordre de lecture
+    words: z.number(),
+  }),
+});
+
+export const collections = { projects, chapters };

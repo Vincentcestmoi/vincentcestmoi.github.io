@@ -1,0 +1,17 @@
+---
+import ChapterPage from '../../../views/ChapterPage.astro';
+import { stories } from '../../../data/writing';
+import { getChapters } from '../../../lib/writing';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const s of stories) {
+    for (const chapter of await getChapters(s.slug)) {
+      paths.push({ params: { story: s.slug, chapter: chapter.slug }, props: { chapter } });
+    }
+  }
+  return paths;
+}
+const { chapter } = Astro.props;
+---
+<ChapterPage chapter={chapter} lang="fr" />

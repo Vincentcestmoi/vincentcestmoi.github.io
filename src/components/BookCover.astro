@@ -1,0 +1,37 @@
+---
+// Couverture typographique d'une histoire (pas d'image : feu et glace, les deux magies de Luc).
+interface Props { title: string; part: string; genre: string; author: string }
+const { title, part, genre, author } = Astro.props;
+---
+<div class="cover" aria-hidden="true">
+  <span class="mono top">{genre}</span>
+  <svg viewBox="0 0 120 120" class="emblem">
+    <circle cx="48" cy="60" r="30" class="fire" />
+    <circle cx="72" cy="60" r="30" class="ice" />
+    <path d="M60 22 L60 98" class="axis" />
+  </svg>
+  <strong class="t">{title}</strong>
+  <span class="p">{part}</span>
+  <span class="mono a">{author}</span>
+</div>
+
+<style>
+  .cover {
+    aspect-ratio: 2 / 3; width: 100%; max-width: 280px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    padding: 28px 22px; text-align: center;
+    background: #1f3d35; color: #f3efe6;
+    border-radius: 4px 12px 12px 4px;
+    box-shadow: inset 6px 0 0 rgba(0, 0, 0, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 40px -20px rgba(0, 0, 0, 0.55);
+    position: relative;
+  }
+  .cover::after { content: ''; position: absolute; inset: 12px 12px 12px 18px; border: 1px solid rgba(243, 239, 230, 0.25); border-radius: 2px 8px 8px 2px; pointer-events: none; }
+  .top { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.2em; opacity: 0.7; }
+  .emblem { width: 58%; margin: 6px 0; }
+  .fire { fill: none; stroke: #e09a5a; stroke-width: 2; }
+  .ice { fill: none; stroke: #9fd3e6; stroke-width: 2; }
+  .axis { stroke: rgba(243, 239, 230, 0.35); stroke-width: 1; stroke-dasharray: 2 4; }
+  .t { font-family: var(--serif); font-weight: 500; font-size: 1.7rem; line-height: 1.1; }
+  .p { font-family: var(--serif); font-style: italic; opacity: 0.85; }
+  .a { font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; margin-top: 8px; }
+</style>

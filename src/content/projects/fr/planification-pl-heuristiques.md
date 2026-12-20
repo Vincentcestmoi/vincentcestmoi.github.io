@@ -30,7 +30,7 @@ C'est un problème de planification et de **tournées de véhicules** à la fois
 
 ## Le modèle
 
-Nous avons écrit le modèle en binôme et l'avons implémenté avec l'API Java de **Gurobi** :
+Nous avons conçu le modèle à deux, et c'est **Micky** qui en a réalisé l'essentiel de l'implémentation avec l'API Java de **Gurobi** :
 
 - **variables binaires** : patient traité ou non, visite (soignant, patient, jour), trajet d'un secteur à un autre ;
 - **contraintes** : visites requises, compétence, continuité des soins, durée de travail ≤ horaire, circuits partant et revenant au dépôt, avec élimination des sous-tours ;
@@ -58,7 +58,7 @@ Chaque méthode disposait de 300 secondes par instance.
 
 ## Mon rôle
 
-J'étais **chef de projet** et le principal développeur Java du binôme. La modélisation et la réflexion sur les heuristiques se sont faites à deux. J'ai ensuite **implémenté les heuristiques**, la lecture et l'écriture des instances, le **vérificateur** de solutions, les structures de données et l'intégration continue. L'historique git me compte environ 230 commits sur 280.
+J'étais **chef de projet** et le principal développeur Java du binôme. La modélisation et la réflexion sur les heuristiques se sont faites à deux. J'ai ensuite **implémenté les heuristiques**, la lecture et l'écriture des instances, le **vérificateur** de solutions, les structures de données et l'intégration continue. L'historique git me compte environ 230 commits sur 280, mais il ne dit pas tout : les correctifs du modèle Gurobi, réfléchis à deux, ont été implémentés sur ma machine. L'essentiel du mérite de l'implémentation du modèle revient à Micky.
 
 ## Ce que j'en retiens
 

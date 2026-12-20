@@ -11,6 +11,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const routes = {
   home: { fr: '/', en: '/en/' },
   projects: { fr: '/projets/', en: '/en/projects/' },
+  writing: { fr: '/ecriture/', en: '/en/writing/' },
 } as const;
 export type RouteKey = keyof typeof routes;
 
@@ -19,6 +20,9 @@ export function url(key: RouteKey, lang: Lang, hash = ''): string {
 }
 export function projectUrl(slug: string, lang: Lang): string {
   return `${base}${routes.projects[lang]}${slug}/`;
+}
+export function chapterUrl(story: string, slug: string, lang: Lang): string {
+  return `${base}${routes.writing[lang]}${story}/${slug}/`;
 }
 export function asset(path: string): string {
   return `${base}/${path.replace(/^\//, '')}`;
@@ -31,6 +35,7 @@ export const ui = {
     experience: { fr: 'Expériences', en: 'Experience' },
     skills: { fr: 'Compétences', en: 'Skills' },
     about: { fr: 'À propos', en: 'About' },
+    writing: { fr: 'Écriture', en: 'Writing' },
     contact: { fr: 'Contact', en: 'Contact' },
   },
   skip: { fr: 'Aller au contenu', en: 'Skip to content' },
