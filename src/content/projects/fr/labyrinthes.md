@@ -12,7 +12,7 @@ motif: maze
 members:
   - name: Micky Mari
     href: https://github.com/PGII33
-  - name: Anna
+  - name: Anna Mielcarek
     href: https://github.com/AnMi79
 links:
   - label: Dépôt du projet (Université de Bordeaux)

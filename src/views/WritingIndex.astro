@@ -8,7 +8,9 @@ import { getChapters, readingMinutes } from '../lib/writing';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const books = await Promise.all(stories.map(async (s) => ({ ...s, chapters: await getChapters(s.slug) })));
+const all = await Promise.all(stories.map(async (s) => ({ ...s, chapters: await getChapters(s.slug) })));
+const books = all.filter((s) => s.kind === 'serial');
+const extras = all.filter((s) => s.kind === 'extra');
 ---
 <Base lang={lang} title="Écriture" description="Luc et Mélissa, une histoire de fantasy écrite par Vincent Bruneau, à lire en ligne chapitre par chapitre.">
   <section class="section">
@@ -17,7 +19,7 @@ const books = await Promise.all(stories.map(async (s) => ({ ...s, chapters: awai
       <div class="section-head">
         <span class="eyebrow">Écriture</span>
         <h1>Mes histoires</h1>
-        <p class="lead">En dehors du code, j’écris. Voici une histoire de fantasy, à lire en ligne, chapitre par chapitre.</p>
+        <p class="lead">En dehors du code, j’écris. Voici une histoire de fantasy à lire en ligne, chapitre par chapitre, et un texte à part.</p>
       </div>
 
       {books.map((b) => {
@@ -43,11 +45,19 @@ const books = await Promise.all(stories.map(async (s) => ({ ...s, chapters: awai
                   </li>
                 ))}
               </ol>
-              {b.upcoming && <p class="upcoming mono">À suivre : {b.upcoming}</p>}
-            </div>
+                          </div>
           </article>
         );
       })}
+
+      {extras.map((x) => (
+        <a class="extra card" href={chapterUrl(x.slug, x.chapters[0].slug, lang)}>
+          <span class="eyebrow">Extra · {x.genre}</span>
+          <h2>{x.title}</h2>
+          <p class="pitch">{x.pitch}</p>
+          <span class="mono meta">{readingMinutes(x.chapters[0].data.words)} min de lecture · Lire →</span>
+        </a>
+      ))}
     </div>
   </section>
 </Base>
@@ -67,9 +77,13 @@ const books = await Promise.all(stories.map(async (s) => ({ ...s, chapters: awai
   .n { color: var(--accent); }
   .ct { font-family: var(--serif); font-size: 1.15rem; }
   .rt { color: var(--ink-3); }
-  .upcoming { color: var(--ink-3); margin-top: 18px; }
+  .extra { display: block; margin: 72px 0 0 336px; max-width: 620px; padding: 28px 30px; text-decoration: none; transition: border-color 0.2s, transform 0.3s var(--ease); }
+  .extra:hover { border-color: var(--accent); transform: translateY(-2px); color: inherit; }
+  .extra h2 { margin-top: 10px; }
+  .extra .pitch { font-size: 1.1rem; }
   @media (max-width: 860px) {
     .book { grid-template-columns: 1fr; gap: 32px; }
     .book-cover { position: static; max-width: 220px; }
+    .extra { margin-left: 0; }
   }
 </style>

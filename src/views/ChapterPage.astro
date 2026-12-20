@@ -13,16 +13,15 @@ const all = await getChapters(chapter.story);
 const i = all.findIndex((c) => c.slug === chapter.slug);
 const prev = all[i - 1];
 const next = all[i + 1];
-const isEpilogue = chapter.data.number > 13;
-const endMark = isEpilogue ? 'Fin de la partie 1' : `Fin du ${chapter.data.title.toLowerCase()}`;
+const endMark = !next ? story.finalEnd : `Fin du ${chapter.data.title.toLowerCase()}`;
 ---
-<Base lang={lang} title={`${chapter.data.title} · ${story.title}`} description={`${story.title} (${story.part}), ${chapter.data.title.toLowerCase()}. Une histoire de fantasy à lire en ligne.`}>
+<Base lang={lang} title={story.kind === 'extra' ? story.title : `${chapter.data.title} · ${story.title}`} description={story.kind === 'extra' ? story.pitch : `${story.title} (${story.part}), ${chapter.data.title.toLowerCase()}. Une histoire de fantasy à lire en ligne.`}>
   <div class="progress" aria-hidden="true"><span id="read-progress"></span></div>
   <article class="section reader">
     <div class="container">
-      <a class="back mono" href={url('writing', lang)}>← Sommaire · {story.title}</a>
+      <a class="back mono" href={url('writing', lang)}>← Écriture</a>
       <header class="chead">
-        <span class="eyebrow">{story.title} · {story.part}</span>
+        <span class="eyebrow">{story.kind === 'extra' ? 'Écriture · Extra' : `${story.title} · ${story.part}`}</span>
         <h1>{chapter.data.title}</h1>
         <p class="mono meta">{readingMinutes(chapter.data.words)} min de lecture</p>
       </header>
@@ -31,8 +30,8 @@ const endMark = isEpilogue ? 'Fin de la partie 1' : `Fin du ${chapter.data.title
         <p class="end mono">{endMark}</p>
       </div>
       <nav class="pn" aria-label="Chapitres">
-        {prev ? <a class="pn-a" href={chapterUrl(chapter.story, prev.slug, lang)}><span class="mono">← Précédent</span><strong>{prev.data.title}</strong></a> : <a class="pn-a" href={url('writing', lang)}><span class="mono">← Retour</span><strong>Sommaire</strong></a>}
-        {next ? <a class="pn-a right" href={chapterUrl(chapter.story, next.slug, lang)}><span class="mono">Suivant →</span><strong>{next.data.title}</strong></a> : <a class="pn-a right" href={url('writing', lang)}><span class="mono">Fin de la partie 1</span><strong>Retour au sommaire</strong></a>}
+        {prev ? <a class="pn-a" href={chapterUrl(chapter.story, prev.slug, lang)}><span class="mono">← Précédent</span><strong>{prev.data.title}</strong></a> : <a class="pn-a" href={url('writing', lang)}><span class="mono">← Retour</span><strong>Écriture</strong></a>}
+        {next ? <a class="pn-a right" href={chapterUrl(chapter.story, next.slug, lang)}><span class="mono">Suivant →</span><strong>{next.data.title}</strong></a> : <a class="pn-a right" href={url('writing', lang)}><span class="mono">{story.finalEnd}</span><strong>Retour à Écriture</strong></a>}
       </nav>
     </div>
   </article>

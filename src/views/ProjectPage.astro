@@ -5,11 +5,17 @@ import Motif from '../components/Motif.astro';
 import { Image } from 'astro:assets';
 import { type Lang, tr, ui, url, projectUrl } from '../i18n';
 import { type Project, getProjects, themeLabels } from '../lib/projects';
+import { people } from '../data/people';
 
 interface Props { project: Project; lang: Lang }
 const { project, lang } = Astro.props;
 const d = project.data;
 const { Content } = await render(project);
+// Liens des membres : ceux de la liste « Collègues & amis » priment.
+const members = d.members.map((m) => {
+  const p = people.find((x) => x.name === m.name);
+  return { name: m.name, href: p?.github ?? m.href, linkedin: p?.linkedin ?? m.linkedin, portfolio: p?.portfolio };
+});
 
 const all = await getProjects(lang);
 const i = all.findIndex((p) => p.slug === project.slug);
@@ -36,8 +42,8 @@ const next = all[i + 1];
           <dl>
             <div><dt class="mono">{tr(ui.year, lang)}</dt><dd>{d.year}</dd></div>
             <div><dt class="mono">{tr(ui.context, lang)}</dt><dd>{d.team}</dd></div>
-            {d.members.length > 0 && (
-              <div><dt class="mono">{tr(ui.team, lang)}</dt><dd><ul class="links">{d.members.map((m) => <li>{m.href ? <a href={m.href} target="_blank" rel="noopener" title="Profil GitHub">{m.name} ↗</a> : m.name}{m.linkedin && <> · <a class="mono li" href={m.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a></>}</li>)}</ul></dd></div>
+            {members.length > 0 && (
+              <div><dt class="mono">{tr(ui.team, lang)}</dt><dd><ul class="links">{members.map((m) => <li>{m.href ? <a href={m.href} target="_blank" rel="noopener" title="Profil GitHub">{m.name} ↗</a> : m.name}{(m.linkedin || m.portfolio) && <span class="mono li">{m.linkedin && <a href={m.linkedin} target="_blank" rel="noopener">LinkedIn</a>}{m.linkedin && m.portfolio && ' · '}{m.portfolio && <a href={m.portfolio} target="_blank" rel="noopener">Portfolio</a>}</span>}</li>)}</ul></dd></div>
             )}
             <div><dt class="mono">{tr(ui.stack, lang)}</dt><dd><ul class="stack">{d.stack.map((s) => <li class="chip outline">{s}</li>)}</ul></dd></div>
             {d.links.length > 0 && (
@@ -89,7 +95,7 @@ const next = all[i + 1];
   dd { margin: 0; font-size: 0.95rem; }
   .stack, .links { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
   .links { flex-direction: column; }
-  .links .li { font-size: 0.78rem; }
+  .links .li { display: block; font-size: 0.72rem; color: var(--ink-3); }
   .prose { max-width: 68ch; }
   .prose :global(h2:first-child) { margin-top: 0; }
   .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 72px; padding-top: 32px; border-top: 1px solid var(--line); }

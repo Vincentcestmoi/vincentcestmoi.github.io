@@ -11,6 +11,8 @@ import { getProjects } from '../lib/projects';
 import BookCover from '../components/BookCover.astro';
 import { stories } from '../data/writing';
 import { getChapters } from '../lib/writing';
+import { people } from '../data/people';
+import { projectUrl } from '../i18n';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -20,6 +22,7 @@ const featured = projects.filter((p) => p.data.featured).slice(0, 3);
 const fr = lang === 'fr';
 const story = stories[0];
 const storyChapters = await getChapters(story.slug);
+const shared = (name: string) => projects.filter((p) => p.data.members.some((m) => m.name === name));
 ---
 <Base lang={lang}>
   <!-- ============ HERO ============ -->
@@ -170,7 +173,7 @@ const storyChapters = await getChapters(story.slug);
           <h2>Il m’arrive aussi d’écrire</h2>
         </div>
         <p class="writing-pitch reveal">{story.pitch}</p>
-        <p class="mono writing-meta">{story.genre} · {storyChapters.length - 1} chapitres et des épilogues · à lire en ligne</p>
+        <p class="mono writing-meta">{story.genre} · {storyChapters.length - 1} chapitres et des épilogues, plus un texte à part · à lire en ligne</p>
         <div class="writing-cta">
           <a class="btn primary" href={url('writing', lang)}>Lire {story.title} →</a>
         </div>
@@ -178,10 +181,40 @@ const storyChapters = await getChapters(story.slug);
     </div>
   </section>
 
+  <!-- ============ COLLÈGUES & AMIS ============ -->
+  <section class="section" id="collegues">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">07 · Collègues &amp; amis</span>
+        <h2>Avec qui j’ai travaillé</h2>
+        <p class="lead">Des camarades de promo avec qui j’ai mené des projets, et des amis. Allez voir leur travail.</p>
+      </div>
+      <ul class="people">
+        {people.map((p) => {
+          const with_ = shared(p.name);
+          return (
+            <li class="person card reveal">
+              <span class="initials" aria-hidden="true">{p.name.split(' ').map((w) => w[0]).join('')}</span>
+              <strong class="pname">{p.name}</strong>
+              {with_.length > 0 && (
+                <p class="pproj">{with_.map((pr, k) => <>{k > 0 && ', '}<a href={projectUrl(pr.slug, lang)}>{pr.data.title.split(' :')[0]}</a></>)}</p>
+              )}
+              <div class="plinks mono">
+                <a href={p.github} target="_blank" rel="noopener">GitHub ↗</a>
+                <a href={p.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+                {p.portfolio && <a href={p.portfolio} target="_blank" rel="noopener">Portfolio ↗</a>}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
   <!-- ============ CONTACT ============ -->
   <section class="section contact" id="contact">
     <div class="container narrow center">
-      <span class="eyebrow">07 · {t(ui.nav.contact)}</span>
+      <span class="eyebrow">08 · {t(ui.nav.contact)}</span>
       <h2>Travaillons ensemble</h2>
       <p class="lead">Je cherche d’abord un <strong>stage de M1 de {profile.internship.duration}</strong> à partir du {profile.internship.from}, à {profile.internship.where}. Je reste aussi ouvert aux échanges sur une alternance, une thèse ou un premier emploi.</p>
       <ul class="topics">{profile.internship.topics.map((x) => <li class="chip">{x}</li>)}</ul>
@@ -251,6 +284,15 @@ const storyChapters = await getChapters(story.slug);
   .skill li { font-size: 0.9rem; padding: 5px 11px; border-radius: 8px; background: var(--paper-2); border: 1px solid var(--line); }
 
   /* À PROPOS */
+  .people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .person { padding: 22px 20px; display: flex; flex-direction: column; gap: 6px; }
+  .initials { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font: 500 1rem/1 var(--serif); margin-bottom: 6px; }
+  .pname { font-family: var(--serif); font-weight: 500; font-size: 1.2rem; }
+  .pproj { font-size: 0.85rem; color: var(--ink-2); margin: 0; }
+  .pproj a { color: var(--ink-2); }
+  .plinks { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: auto; padding-top: 10px; }
+  .plinks a { text-decoration: none; color: var(--accent); }
+  .plinks a:hover { text-decoration: underline; }
   .writing { display: grid; grid-template-columns: 260px 1fr; gap: clamp(32px, 6vw, 72px); align-items: center; }
   .writing-cover { display: block; text-decoration: none; transition: transform 0.4s var(--ease); }
   .writing-cover:hover { transform: translateY(-4px) rotate(-1deg); }
