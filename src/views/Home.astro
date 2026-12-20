@@ -196,6 +196,7 @@ const shared = (name: string) => projects.filter((p) => p.data.members.some((m) 
             <li class="person card reveal">
               <span class="initials" aria-hidden="true">{p.name.split(' ').map((w) => w[0]).join('')}</span>
               <strong class="pname">{p.name}</strong>
+              {p.note && <p class="pproj">{p.note}</p>}
               {with_.length > 0 && (
                 <p class="pproj">{with_.map((pr, k) => <>{k > 0 && ', '}<a href={projectUrl(pr.slug, lang)}>{pr.data.title.split(' :')[0]}</a></>)}</p>
               )}
