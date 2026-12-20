@@ -1,23 +1,28 @@
 ---
+import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import BookCover from '../components/BookCover.astro';
+import Icon from '../components/Icon.astro';
 import { type Lang, chapterUrl, url } from '../i18n';
-import { profile } from '../data/profile';
-import { stories } from '../data/writing';
-import { getChapters, readingMinutes } from '../lib/writing';
+import { getProfile } from '../lib/content';
+import { getStories, getChapters, readingMinutes } from '../lib/writing';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const all = await Promise.all(stories.map(async (s) => ({ ...s, chapters: await getChapters(s.slug) })));
-const books = all.filter((s) => s.kind === 'serial');
-const extras = all.filter((s) => s.kind === 'extra');
+const profile = (await getProfile()).data;
+const all = await Promise.all(
+  (await getStories()).map(async (s) => ({ ...s, chapters: await getChapters(s.slug), Pitch: (await render(s)).Content })),
+);
+const books = all.filter((s) => s.data.kind === 'serial');
+const extras = all.filter((s) => s.data.kind === 'extra');
+/** « 4 h 25 » à partir d'un nombre de minutes, arrondi à 5 min. */
+const hours = (min: number) => `${Math.floor(min / 60)} h ${String(Math.round((min % 60) / 5) * 5).padStart(2, '0')}`;
 ---
 <Base lang={lang} title="Écriture" description="Luc et Mélissa, une histoire de fantasy écrite par Vincent Bruneau, à lire en ligne chapitre par chapitre.">
   <section class="section">
     <div class="container">
-      <a class="back mono" href={url('home', lang, 'ecriture')}>← Accueil</a>
+      <a class="back" href={url('home', lang, 'ecriture')}><Icon name="arrow-w" />Accueil</a>
       <div class="section-head">
-        <span class="eyebrow">Écriture</span>
         <h1>Mes histoires</h1>
         <p class="lead">En dehors du code, j’écris. Voici une histoire de fantasy à lire en ligne, chapitre par chapitre, et un texte à part.</p>
       </div>
@@ -25,37 +30,37 @@ const extras = all.filter((s) => s.kind === 'extra');
       {books.map((b) => {
         const words = b.chapters.reduce((n, c) => n + c.data.words, 0);
         return (
-          <article class="book">
-            <div class="book-cover"><BookCover title={b.title} part={b.part} genre={b.genre} author={profile.name} /></div>
+          <article class="book" aria-labelledby={`b-${b.slug}`}>
+            <div class="book-cover"><BookCover title={b.data.title} part={b.data.part} genre={b.data.genre} author={profile.name} /></div>
             <div>
-              <h2>{b.title} <span class="part">· {b.part}</span></h2>
-              <p class="pitch">{b.pitch}</p>
-              <p class="mono meta">{b.chapters.length - 1} chapitres et des épilogues · {Math.round(words / 1000)} 000 mots · environ {Math.floor(readingMinutes(words) / 60)} h {String(Math.round(readingMinutes(words) % 60 / 5) * 5).padStart(2, '0')} de lecture</p>
-              <a class="btn primary" href={chapterUrl(b.slug, b.chapters[0].slug, lang)}>Commencer la lecture →</a>
+              <h2 id={`b-${b.slug}`}>{b.data.title} <span class="part">{b.data.part}</span></h2>
+              <div class="pitch"><b.Pitch /></div>
+              <p class="meta num">{b.chapters.length - 1} chapitres et des épilogues · {Math.round(words / 1000)} 000 mots · environ {hours(readingMinutes(words))} de lecture</p>
+              <a class="btn primary" href={chapterUrl(b.slug, b.chapters[0].slug, lang)}>Commencer la lecture<Icon name="arrow-e" /></a>
 
-              <h3 class="toc-title mono">Sommaire</h3>
+              <h3 class="label toc-title">Sommaire</h3>
               <ol class="toc">
                 {b.chapters.map((c) => (
                   <li>
                     <a href={chapterUrl(b.slug, c.slug, lang)}>
-                      <span class="n mono">{c.data.number <= 13 ? String(c.data.number).padStart(2, '0') : '✦'}</span>
+                      <span class="n num">{/^Chapitre/.test(c.data.title) ? String(c.data.number).padStart(2, '0') : ''}</span>
                       <span class="ct">{c.data.title}</span>
-                      <span class="rt mono">{readingMinutes(c.data.words)} min</span>
+                      <span class="rt num">{readingMinutes(c.data.words)} min</span>
                     </a>
                   </li>
                 ))}
               </ol>
-                          </div>
+            </div>
           </article>
         );
       })}
 
       {extras.map((x) => (
         <a class="extra card" href={chapterUrl(x.slug, x.chapters[0].slug, lang)}>
-          <span class="eyebrow">Extra · {x.genre}</span>
-          <h2>{x.title}</h2>
-          <p class="pitch">{x.pitch}</p>
-          <span class="mono meta">{readingMinutes(x.chapters[0].data.words)} min de lecture · Lire →</span>
+          <span class="extra-kind">Un texte à part · {x.data.genre}</span>
+          <h2>{x.data.title}</h2>
+          <div class="pitch"><x.Pitch /></div>
+          <span class="meta go"><span class="num">{readingMinutes(x.chapters[0].data.words)}</span> min de lecture · Lire<Icon name="arrow-e" /></span>
         </a>
       ))}
     </div>
@@ -63,24 +68,25 @@ const extras = all.filter((s) => s.kind === 'extra');
 </Base>
 
 <style>
-  .back { display: inline-block; margin-bottom: 28px; text-decoration: none; color: var(--ink-3); }
-  .back:hover { color: var(--accent); }
   .book { display: grid; grid-template-columns: 280px 1fr; gap: 56px; align-items: start; }
   .book-cover { position: sticky; top: 104px; }
-  .part { color: var(--ink-3); font-style: italic; }
+  .part { color: var(--ink-3); font-style: italic; font-size: 0.7em; margin-left: 0.3em; }
   .pitch { font-family: var(--serif); font-size: 1.2rem; line-height: 1.6; max-width: 62ch; }
-  .meta { color: var(--ink-3); margin-bottom: 22px; }
-  .toc-title { text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-3); margin: 48px 0 10px; font-size: 0.72rem; }
+  .pitch :global(p:last-child) { margin-bottom: 0.6em; }
+  .meta { color: var(--ink-3); font-size: 0.92rem; margin-bottom: 22px; }
+  .toc-title { margin: 48px 0 10px; }
   .toc { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); max-width: 620px; }
   .toc a { display: grid; grid-template-columns: 44px 1fr auto; align-items: baseline; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); text-decoration: none; transition: background 0.2s, padding 0.3s var(--ease); }
   .toc a:hover { background: var(--paper-2); padding-left: 10px; }
-  .n { color: var(--accent); }
+  .n { color: var(--accent); font-size: 0.9rem; font-weight: 600; }
   .ct { font-family: var(--serif); font-size: 1.15rem; }
-  .rt { color: var(--ink-3); }
+  .rt { color: var(--ink-3); font-size: 0.88rem; }
   .extra { display: block; margin: 72px 0 0 336px; max-width: 620px; padding: 28px 30px; text-decoration: none; transition: border-color 0.2s, transform 0.3s var(--ease); }
   .extra:hover { border-color: var(--accent); transform: translateY(-2px); color: inherit; }
-  .extra h2 { margin-top: 10px; }
+  .extra-kind { color: var(--accent); font-weight: 600; font-size: 0.9rem; }
+  .extra h2 { margin-top: 6px; }
   .extra .pitch { font-size: 1.1rem; }
+  .go { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--accent); font-weight: 600; }
   @media (max-width: 860px) {
     .book { grid-template-columns: 1fr; gap: 32px; }
     .book-cover { position: static; max-width: 220px; }

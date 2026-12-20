@@ -1,17 +1,16 @@
 ---
 import ChapterPage from '../../../views/ChapterPage.astro';
-import { stories } from '../../../data/writing';
-import { getChapters } from '../../../lib/writing';
+import { getStories, getChapters } from '../../../lib/writing';
 
 export async function getStaticPaths() {
   const paths = [];
-  for (const s of stories) {
-    for (const chapter of await getChapters(s.slug)) {
-      paths.push({ params: { story: s.slug, chapter: chapter.slug }, props: { chapter } });
+  for (const story of await getStories()) {
+    for (const chapter of await getChapters(story.slug)) {
+      paths.push({ params: { story: story.slug, chapter: chapter.slug }, props: { chapter, story } });
     }
   }
   return paths;
 }
-const { chapter } = Astro.props;
+const { chapter, story } = Astro.props;
 ---
-<ChapterPage chapter={chapter} lang="fr" />
+<ChapterPage chapter={chapter} story={story} lang="fr" />

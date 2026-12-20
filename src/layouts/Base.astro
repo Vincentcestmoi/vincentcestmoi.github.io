@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { type Lang, ui, tr, url, asset } from '../i18n';
-import { profile } from '../data/profile';
+import { getProfile, plain } from '../lib/content';
 
 interface Props {
   lang: Lang;
@@ -11,9 +11,11 @@ interface Props {
   alternate?: string;
 }
 const { lang, title, description, alternate } = Astro.props;
+const { data: profile, ...profileEntry } = await getProfile();
+const pitch = plain(profileEntry);
 const other: Lang = lang === 'fr' ? 'en' : 'fr';
 const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} · ${profile.headline}`;
-const desc = description ?? profile.pitch.slice(0, 158) + '…';
+const desc = description ?? pitch.slice(0, 158).replace(/\s+\S*$/, '') + '…';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const altUrl = alternate ? new URL(alternate, Astro.site) : null;
 
@@ -48,7 +50,8 @@ const nav = [
       (() => {
         const d = document.documentElement;
         d.classList.remove('no-js');
-        const saved = localStorage.getItem('theme');
+        let saved = null;
+        try { saved = localStorage.getItem('theme'); } catch {}
         d.dataset.theme = saved ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       })();
     </script>
@@ -99,7 +102,7 @@ const nav = [
     <footer class="site-footer">
       <div class="container foot">
         <p>© {new Date().getFullYear()} {profile.name}</p>
-        <p class="muted mono">{tr(ui.madeWith, lang)}</p>
+        <p class="muted">{tr(ui.madeWith, lang)}</p>
         <ul class="foot-links">
           {profile.contact.showEmail && <li><a href={`mailto:${profile.contact.email}`}>E-mail</a></li>}
           <li><a href={profile.contact.linkedin} rel="me noopener" target="_blank">LinkedIn</a></li>
@@ -110,34 +113,38 @@ const nav = [
 
     <script>
       const root = document.documentElement;
-      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+      const toggle = document.getElementById('theme-toggle');
+      const syncTheme = () => {
+        const dark = root.dataset.theme === 'dark';
+        toggle?.setAttribute('aria-pressed', String(dark));
+        document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => (m.content = dark ? '#111513' : '#f7f5f0'));
+      };
+      syncTheme();
+      toggle?.addEventListener('click', () => {
         const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
         root.dataset.theme = next;
-        localStorage.setItem('theme', next);
+        try { localStorage.setItem('theme', next); } catch {}
+        syncTheme();
       });
 
       const menuBtn = document.getElementById('menu-toggle');
       const header = document.querySelector('.site-header');
+      const closeMenu = () => {
+        header?.classList.remove('open');
+        menuBtn?.setAttribute('aria-expanded', 'false');
+      };
       menuBtn?.addEventListener('click', () => {
         const open = header?.classList.toggle('open');
         menuBtn.setAttribute('aria-expanded', String(!!open));
       });
-      document.querySelectorAll('#nav-list a').forEach((a) =>
-        a.addEventListener('click', () => {
-          header?.classList.remove('open');
-          menuBtn?.setAttribute('aria-expanded', 'false');
-        }),
-      );
+      document.querySelectorAll('#nav-list a').forEach((a) => a.addEventListener('click', closeMenu));
+      addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && header?.classList.contains('open')) { closeMenu(); menuBtn?.focus(); }
+      });
 
       const onScroll = () => header?.classList.toggle('scrolled', scrollY > 8);
       addEventListener('scroll', onScroll, { passive: true });
       onScroll();
-
-      const io = new IntersectionObserver(
-        (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
-        { rootMargin: '0px 0px -8% 0px' },
-      );
-      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
     </script>
   </body>
 </html>
@@ -190,7 +197,7 @@ const nav = [
   }
 
   .site-footer { border-top: 1px solid var(--line); padding: 36px 0 48px; font-size: 0.9rem; }
-  .foot { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; }
+  .foot { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; color: var(--ink-2); }
   .foot p { margin: 0; }
   .foot-links { display: flex; gap: 18px; list-style: none; margin: 0 0 0 auto; padding: 0; }
 </style>

@@ -1,5 +1,6 @@
 ---
 import Motif from './Motif.astro';
+import Icon from './Icon.astro';
 import { Image } from 'astro:assets';
 import { type Lang, projectUrl, tr, ui } from '../i18n';
 import { type Project, themeLabels } from '../lib/projects';
@@ -7,20 +8,20 @@ interface Props { project: Project; lang: Lang; large?: boolean }
 const { project, lang, large = false } = Astro.props;
 const d = project.data;
 ---
-<article class:list={['pcard', 'card', 'reveal', { large }]} data-themes={d.themes.join(' ')}>
+<article class:list={['pcard', 'card', { large }]} data-themes={d.themes.join(' ')}>
   <a href={projectUrl(project.slug, lang)} class="stretch" aria-label={`${tr(ui.readMore, lang)} : ${d.title}`}></a>
   <div class:list={['art', { photo: d.cover }]}>
     {d.cover ? <Image src={d.cover} alt="" widths={[400, 700]} sizes="(max-width: 900px) 92vw, 520px" /> : <Motif name={d.motif} />}
   </div>
   <div class="body">
-    <p class="meta mono"><span>{d.year}</span><span aria-hidden="true">·</span><span>{d.team}</span></p>
+    <p class="meta"><span class="num">{d.year}</span> · {d.team}</p>
     <h3>{d.title}</h3>
     <p class="summary">{d.summary}</p>
     <ul class="tags" aria-label="Thèmes">
       {d.themes.map((t) => <li class="chip">{tr(themeLabels[t], lang)}</li>)}
       {d.stack.slice(0, large ? 4 : 3).map((s) => <li class="chip outline">{s}</li>)}
     </ul>
-    <span class="more mono" aria-hidden="true">{tr(ui.readMore, lang)} →</span>
+    <span class="more" aria-hidden="true">{tr(ui.readMore, lang)}<Icon name="arrow-e" /></span>
   </div>
 </article>
 
@@ -37,10 +38,12 @@ const d = project.data;
   .pcard:hover .art.photo :global(img) { transform: scale(1.04); }
   .pcard:hover .art :global(.motif) { transform: scale(1.04); }
   .body { padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-  .meta { display: flex; gap: 8px; color: var(--ink-3); margin: 0; flex-wrap: wrap; }
+  .meta { color: var(--ink-3); margin: 0; font-size: 0.88rem; line-height: 1.4; }
   h3 { margin: 0; font-size: 1.35rem; }
   .summary { color: var(--ink-2); margin: 0; font-size: 0.96rem; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 4px 0 0; }
-  .more { margin-top: auto; padding-top: 8px; color: var(--accent); font-weight: 600; }
+  .more { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 8px; color: var(--accent); font-weight: 600; font-size: 0.92rem; }
+  .more :global(.icon) { transition: transform 0.3s var(--ease); }
+  .pcard:hover .more :global(.icon) { transform: translateX(3px); }
   .large h3 { font-size: 1.6rem; }
 </style>

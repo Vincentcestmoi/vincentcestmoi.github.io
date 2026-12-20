@@ -1,37 +1,42 @@
 ---
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
 import { type Lang, chapterUrl, url } from '../i18n';
-import { stories } from '../data/writing';
-import { type Chapter, getChapters, readingMinutes } from '../lib/writing';
+import { plain } from '../lib/content';
+import { type Chapter, type Story, getChapters, readingMinutes } from '../lib/writing';
 
-interface Props { chapter: Chapter; lang: Lang }
-const { chapter, lang } = Astro.props;
-const story = stories.find((s) => s.slug === chapter.story)!;
+interface Props { chapter: Chapter; story: Story; lang: Lang }
+const { chapter, story, lang } = Astro.props;
+const s = story.data;
 const { Content } = await render(chapter);
 const all = await getChapters(chapter.story);
 const i = all.findIndex((c) => c.slug === chapter.slug);
 const prev = all[i - 1];
 const next = all[i + 1];
-const endMark = !next ? story.finalEnd : `Fin du ${chapter.data.title.toLowerCase()}`;
+const extra = s.kind === 'extra';
+const endMark = !next ? s.finalEnd : `Fin du ${chapter.data.title.toLowerCase()}`;
 ---
-<Base lang={lang} title={story.kind === 'extra' ? story.title : `${chapter.data.title} · ${story.title}`} description={story.kind === 'extra' ? story.pitch : `${story.title} (${story.part}), ${chapter.data.title.toLowerCase()}. Une histoire de fantasy à lire en ligne.`}>
+<Base lang={lang} title={extra ? s.title : `${chapter.data.title} · ${s.title}`} description={extra ? plain(story) : `${s.title} (${s.part}), ${chapter.data.title.toLowerCase()}. Une histoire de fantasy à lire en ligne.`}>
   <div class="progress" aria-hidden="true"><span id="read-progress"></span></div>
   <article class="section reader">
     <div class="container">
-      <a class="back mono" href={url('writing', lang)}>← Écriture</a>
+      <a class="back" href={url('writing', lang)}><Icon name="arrow-w" />Écriture</a>
       <header class="chead">
-        <span class="eyebrow">{story.kind === 'extra' ? 'Écriture · Extra' : `${story.title} · ${story.part}`}</span>
         <h1>{chapter.data.title}</h1>
-        <p class="mono meta">{readingMinutes(chapter.data.words)} min de lecture</p>
+        <p class="meta">{extra ? `Un texte à part · ${s.genre}` : `${s.title}, ${s.part.toLowerCase()}`} · <span class="num">{readingMinutes(chapter.data.words)}</span> min de lecture</p>
       </header>
       <div class="text">
         <Content />
-        <p class="end mono">{endMark}</p>
+        <p class="end">{endMark}</p>
       </div>
       <nav class="pn" aria-label="Chapitres">
-        {prev ? <a class="pn-a" href={chapterUrl(chapter.story, prev.slug, lang)}><span class="mono">← Précédent</span><strong>{prev.data.title}</strong></a> : <a class="pn-a" href={url('writing', lang)}><span class="mono">← Retour</span><strong>Écriture</strong></a>}
-        {next ? <a class="pn-a right" href={chapterUrl(chapter.story, next.slug, lang)}><span class="mono">Suivant →</span><strong>{next.data.title}</strong></a> : <a class="pn-a right" href={url('writing', lang)}><span class="mono">{story.finalEnd}</span><strong>Retour à Écriture</strong></a>}
+        {prev
+          ? <a class="pn-a" href={chapterUrl(chapter.story, prev.slug, lang)}><span><Icon name="arrow-w" />Précédent</span><strong>{prev.data.title}</strong></a>
+          : <a class="pn-a" href={url('writing', lang)}><span><Icon name="arrow-w" />Retour</span><strong>Écriture</strong></a>}
+        {next
+          ? <a class="pn-a right" href={chapterUrl(chapter.story, next.slug, lang)}><span>Suivant<Icon name="arrow-e" /></span><strong>{next.data.title}</strong></a>
+          : <a class="pn-a right" href={url('writing', lang)}><span>{s.finalEnd}</span><strong>Retour à Écriture</strong></a>}
       </nav>
     </div>
   </article>
@@ -41,14 +46,17 @@ const endMark = !next ? story.finalEnd : `Fin du ${chapter.data.title.toLowerCas
   const bar = document.getElementById('read-progress');
   const text = document.querySelector('.text');
   if (bar && text) {
+    let queued = false;
     const update = () => {
+      queued = false;
       const r = text.getBoundingClientRect();
       const total = r.height - window.innerHeight * 0.6;
       const p = Math.min(1, Math.max(0, -r.top / Math.max(1, total)));
       bar.style.transform = `scaleX(${p})`;
     };
-    addEventListener('scroll', update, { passive: true });
-    addEventListener('resize', update);
+    const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
     update();
   }
 </script>
@@ -56,13 +64,10 @@ const endMark = !next ? story.finalEnd : `Fin du ${chapter.data.title.toLowerCas
 <style>
   .progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; pointer-events: none; }
   .progress span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
-  .back { display: inline-block; margin-bottom: 28px; text-decoration: none; color: var(--ink-3); }
-  .back:hover { color: var(--accent); }
   .chead, .text, .pn { max-width: 38em; margin-inline: auto; }
   .chead { text-align: center; margin-bottom: 48px; }
-  .chead .eyebrow { justify-content: center; }
-  .chead .eyebrow::before { display: none; }
-  .meta { color: var(--ink-3); }
+  .chead h1 { margin-bottom: 0.3em; }
+  .meta { color: var(--ink-3); font-size: 0.95rem; margin: 0; }
   .text { font-family: var(--serif); font-size: 1.24rem; line-height: 1.7; }
   .text :global(p) { margin: 0; text-indent: 1.4em; hyphens: auto; }
   .text :global(.beat) { margin-bottom: 0.9em; }
@@ -71,15 +76,8 @@ const endMark = !next ? story.finalEnd : `Fin du ${chapter.data.title.toLowerCas
   .text :global(hr.scene)::after { content: '⁂'; color: var(--accent); font-size: 1.2rem; }
   .text :global(h2) { font-size: 1.5rem; font-style: italic; text-align: center; margin: 2.2em 0 1.2em; color: var(--accent); }
   .text :global(h2:first-child) { margin-top: 0; }
-  .end { text-align: center; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.16em; margin-top: 3em !important; text-indent: 0 !important; }
-  .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--line); }
-  .pn-a { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; background: var(--card); transition: border-color 0.2s, transform 0.3s var(--ease); }
-  .pn-a:hover { border-color: var(--accent); transform: translateY(-2px); color: inherit; }
-  .pn-a span { color: var(--ink-3); font-size: 0.78rem; }
-  .pn-a strong { font-family: var(--serif); font-size: 1.15rem; font-weight: 500; }
-  .right { text-align: right; }
+  .text .end { text-align: center; color: var(--ink-3); font: italic 1rem var(--serif); margin-top: 3em; text-indent: 0; }
   @media (max-width: 640px) {
     .text { font-size: 1.12rem; }
-    .pn { grid-template-columns: 1fr; }
   }
 </style>

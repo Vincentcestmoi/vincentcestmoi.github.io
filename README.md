@@ -14,17 +14,25 @@ npm run preview    # sert dist/
 
 ## Où modifier le contenu
 
+Tout le contenu est en **Markdown** (`.md`, ou `.mdx` pour y insérer des composants) dans `src/content/`. Le texte va dans le corps du fichier ; les données courtes (titre, dates, liens…) dans l'en-tête entre `---`. Pas besoin de toucher au code.
+
 | Quoi | Où |
 |---|---|
-| Identité, accroche, contact, formation, expériences, compétences, langues, centres d'intérêt | `src/data/profile.ts` |
-| Projets (un fichier Markdown par projet ; captures via `gallery`) | `src/content/projects/fr/*.md` |
-| Captures d'écran des projets | `src/assets/projects/` |
+| Identité, accroche (corps du fichier), disponibilité, chiffres clés, contact, langues | `src/content/profil/index.md` |
+| Titre et introduction de chaque section de l'accueil ; thèmes de stage (`contact.md`) | `src/content/accueil/*.md` |
+| Formation, emplois, engagement (`group`, tri par `order` décroissant) | `src/content/parcours/*.md` |
+| Compétences | `src/content/competences/*.md` |
+| Centres d'intérêt (`icon` : `pawn`, `book`, `chat`, `terminal`) | `src/content/interets/*.md` |
+| Concours & événements | `src/content/evenements/*.md` |
+| Collègues & amis | `src/content/personnes/*.md` |
+| Projets (un fichier par projet ; captures via `gallery`) | `src/content/projects/fr/*.md` |
+| Histoires : présentation dans `index.md`, un fichier par chapitre | `src/content/ecriture/<histoire>/` |
+| Captures d'écran et photos | `src/assets/` |
 | Textes d'interface (menus, boutons) | `src/i18n.ts` |
-| Photos | `src/assets/` |
-| CV PDF | le placer dans `public/` puis renseigner `cvPdf` dans `src/data/profile.ts` |
+| CV PDF | le placer dans `public/` puis renseigner `cvPdf` dans `src/content/profil/index.md` |
 | Couleurs et typographie | `src/styles/global.css` (variables en haut du fichier) |
 
-Les champs d'un projet (`title`, `summary`, `featured`, `motif`…) sont validés par `src/content.config.ts`.
+Les champs de chaque dossier sont validés par `src/content.config.ts` : une faute de frappe dans un en-tête fait échouer `npm run build` avec un message clair. Les espaces avant `:` `;` `!` `?` sont rendues insécables automatiquement (`src/lib/typo.mjs`).
 
 ## Mettre en ligne sur GitHub Pages
 

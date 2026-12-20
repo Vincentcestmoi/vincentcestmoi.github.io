@@ -1,6 +1,13 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { ordered } from './content';
 
 export type Chapter = CollectionEntry<'chapters'> & { story: string; slug: string };
+export type Story = CollectionEntry<'histoires'> & { slug: string };
+
+/** Histoires publiées, dans l'ordre de leur champ « order ». */
+export async function getStories(): Promise<Story[]> {
+  return (await ordered('histoires')).map((s) => ({ ...s, slug: s.id.replace(/\/index$/, '') }));
+}
 
 /** Chapitres d'une histoire, dans l'ordre de lecture. */
 export async function getChapters(story: string): Promise<Chapter[]> {
