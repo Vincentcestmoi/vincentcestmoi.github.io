@@ -3,22 +3,24 @@ import Motif from './Motif.astro';
 import Icon from './Icon.astro';
 import { Image } from 'astro:assets';
 import { type Lang, projectUrl, tr, ui } from '../i18n';
-import { type Project, themeLabels } from '../lib/projects';
+import { type Project, themeLabels, themeColors } from '../lib/projects';
 interface Props { project: Project; lang: Lang; large?: boolean }
 const { project, lang, large = false } = Astro.props;
 const d = project.data;
 ---
 <article class:list={['pcard', 'card', { large }]} data-themes={d.themes.join(' ')}>
-  <a href={projectUrl(project.slug, lang)} class="stretch" aria-label={`${tr(ui.readMore, lang)} : ${d.title}`}></a>
+  <div class="lines" aria-hidden="true">
+    {d.themes.map((t) => <span style={`background:${themeColors[t]}`}></span>)}
+  </div>
   <div class:list={['art', { photo: d.cover }]}>
     {d.cover ? <Image src={d.cover} alt="" widths={[400, 700]} sizes="(max-width: 900px) 92vw, 520px" /> : <Motif name={d.motif} />}
   </div>
   <div class="body">
     <p class="meta"><span class="num">{d.year}</span> · {d.team}</p>
-    <h3>{d.title}</h3>
+    <h2 class="ptitle"><a href={projectUrl(project.slug, lang)} class="stretch">{d.title}</a></h2>
     <p class="summary">{d.summary}</p>
-    <ul class="tags" aria-label="Thèmes">
-      {d.themes.map((t) => <li class="chip">{tr(themeLabels[t], lang)}</li>)}
+    <ul class="tags" aria-label="Thèmes et outils">
+      {d.themes.map((t) => <li class="chip"><span class="roundel" style={`--line:${themeColors[t]}`} aria-hidden="true"></span>{tr(themeLabels[t], lang)}</li>)}
       {d.stack.slice(0, large ? 4 : 3).map((s) => <li class="chip outline">{s}</li>)}
     </ul>
     <span class="more" aria-hidden="true">{tr(ui.readMore, lang)}<Icon name="arrow-e" /></span>
@@ -26,24 +28,27 @@ const d = project.data;
 </article>
 
 <style>
-  .pcard { position: relative; display: flex; flex-direction: column; overflow: hidden; transition: transform 0.35s var(--ease), border-color 0.3s; }
-  .pcard:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
-  .pcard:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
-  .stretch { position: absolute; inset: 0; z-index: 2; }
+  .pcard { position: relative; display: flex; flex-direction: column; overflow: hidden; transition: border-color 0.25s; }
+  .pcard:hover { border-color: var(--ink); }
+  .pcard:focus-within { outline: 3px solid var(--link); outline-offset: 3px; }
+  .lines { display: flex; height: 8px; }
+  .lines span { flex: 1; }
+  .stretch { text-decoration: none; }
+  .stretch::after { content: ''; position: absolute; inset: 0; z-index: 1; }
   .stretch:focus-visible { outline: none; }
-  .art { background: var(--paper-2); border-bottom: 1px solid var(--line); padding: 22px 28px; }
-  .art :global(.motif) { max-height: 150px; transition: transform 0.6s var(--ease); }
+  .art { background: var(--paper-2); padding: 22px 28px; }
+  .art :global(.motif) { max-height: 150px; }
   .art.photo { padding: 0; aspect-ratio: 16 / 9; overflow: hidden; }
-  .art.photo :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
-  .pcard:hover .art.photo :global(img) { transform: scale(1.04); }
-  .pcard:hover .art :global(.motif) { transform: scale(1.04); }
+  .art.photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .body { padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-  .meta { color: var(--ink-3); margin: 0; font-size: 0.88rem; line-height: 1.4; }
-  h3 { margin: 0; font-size: 1.35rem; }
+  .meta { color: var(--ink-3); margin: 0; font-size: 0.88rem; line-height: 1.4; font-weight: 600; }
+  .ptitle { margin: 0; font-size: 1.35rem; line-height: 1.2; letter-spacing: -0.015em; font-weight: 650; }
+  .pcard:hover .ptitle a { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; text-decoration-color: var(--l-proj); }
   .summary { color: var(--ink-2); margin: 0; font-size: 0.96rem; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 4px 0 0; }
-  .more { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 8px; color: var(--accent); font-weight: 600; font-size: 0.92rem; }
+  .tags .roundel { width: 9px; height: 9px; }
+  .more { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 8px; color: var(--ink); font-weight: 650; font-size: 0.95rem; }
   .more :global(.icon) { transition: transform 0.3s var(--ease); }
   .pcard:hover .more :global(.icon) { transform: translateX(3px); }
-  .large h3 { font-size: 1.6rem; }
+  .large .ptitle { font-size: 1.6rem; }
 </style>

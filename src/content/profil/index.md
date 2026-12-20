@@ -5,7 +5,7 @@ location: Bordeaux, France
 availability:
   show: true
   date: 18 mai 2027
-  detail: Stage de 2 à 3 mois · Bordeaux et alentours
+  detail: 2 à 3 mois · Bordeaux et alentours
 keyFacts:
   - value: 3×
     label: major de promotion (L1, L2, L3)

@@ -44,6 +44,8 @@ const parcours = defineCollection({
     place: text(),
     tag: z.string().optional(),
     highlight: text().optional(),
+    /** Libellé court sur le plan de l'accueil (formations seulement). */
+    station: z.object({ name: text(), detail: text() }).optional(),
   }),
 });
 

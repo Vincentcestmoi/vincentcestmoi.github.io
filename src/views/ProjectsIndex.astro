@@ -1,27 +1,35 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import Icon from '../components/Icon.astro';
 import { type Lang, tr, ui, url } from '../i18n';
-import { getProjects, themeLabels } from '../lib/projects';
+import { getProjects, themeLabels, themeColors } from '../lib/projects';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const projects = await getProjects(lang);
-const themes = [...new Set(projects.flatMap((p) => p.data.themes))];
+const present = new Set(projects.flatMap((p) => p.data.themes));
+const themes = (Object.keys(themeColors) as (keyof typeof themeColors)[]).filter((t) => present.has(t));
 ---
 <Base lang={lang} title={tr(ui.allProjects, lang)}>
   <section class="section">
     <div class="container">
+      <a class="back" href={url('home', lang)}><Icon name="arrow-w" />{tr(ui.backHome, lang)}</a>
       <div class="section-head">
         <h1>{tr(ui.allProjects, lang)}</h1>
         <p class="lead">{tr(ui.allProjectsLead, lang)}</p>
       </div>
-      <div class="filters" role="group" aria-label="Filtres">
-        <button type="button" class="f on" data-f="all" aria-pressed="true">{tr(ui.filterAll, lang)} <span>{projects.length}</span></button>
+      <div class="filters" role="group" aria-label="Filtrer par ligne">
+        <button type="button" class="f on" data-f="all" aria-pressed="true" style="--line: var(--ink)">
+          <span class="roundel" aria-hidden="true"></span>{tr(ui.filterAll, lang)} <span class="n num">{projects.length}</span>
+        </button>
         {themes.map((t) => (
-          <button type="button" class="f" data-f={t} aria-pressed="false">{tr(themeLabels[t], lang)} <span>{projects.filter((p) => p.data.themes.includes(t)).length}</span></button>
+          <button type="button" class="f" data-f={t} aria-pressed="false" style={`--line: ${themeColors[t]}`}>
+            <span class="roundel" aria-hidden="true"></span>{tr(themeLabels[t], lang)} <span class="n num">{projects.filter((p) => p.data.themes.includes(t)).length}</span>
+          </button>
         ))}
       </div>
+      <p class="count" aria-live="polite"><span id="count" class="num">{projects.length}</span> projets</p>
       <div class="grid" id="grid">
         {projects.map((p) => <ProjectCard project={p} lang={lang} />)}
       </div>
@@ -32,22 +40,33 @@ const themes = [...new Set(projects.flatMap((p) => p.data.themes))];
 <script>
   const buttons = document.querySelectorAll<HTMLButtonElement>('.filters .f');
   const cards = document.querySelectorAll<HTMLElement>('#grid > .pcard');
-  buttons.forEach((b) =>
-    b.addEventListener('click', () => {
-      const f = b.dataset.f!;
-      buttons.forEach((x) => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
-      cards.forEach((c) => { c.hidden = f !== 'all' && !(c.dataset.themes ?? '').split(' ').includes(f); });
-    }),
-  );
+  const count = document.getElementById('count')!;
+  function apply(f: string) {
+    let n = 0;
+    buttons.forEach((x) => { const on = x.dataset.f === f; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+    cards.forEach((c) => { const show = f === 'all' || (c.dataset.themes ?? '').split(' ').includes(f); c.hidden = !show; if (show) n++; });
+    count.textContent = String(n);
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const f = b.dataset.f!;
+    apply(f);
+    history.replaceState(null, '', f === 'all' ? location.pathname : `#${f}`);
+  }));
+  const initial = location.hash.slice(1);
+  if (initial && [...buttons].some((b) => b.dataset.f === initial)) apply(initial);
 </script>
 
 <style>
-  h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); }
-  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
-  .f { font: 500 0.88rem var(--sans); padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); cursor: pointer; transition: all 0.2s; }
-  .f span { font-family: var(--mono); font-size: 0.75rem; opacity: 0.6; margin-left: 4px; }
-  .f:hover { border-color: var(--accent); color: var(--ink); }
-  .f.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; }
+  h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .f { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font: 650 0.95rem var(--sans); padding: 8px 16px 8px 14px; border-radius: 999px; border: 2px solid var(--rule); background: var(--paper); color: var(--ink); cursor: pointer; transition: border-color 0.2s, background 0.2s, color 0.2s; }
+  .f .roundel { width: 12px; height: 12px; }
+  .f .n { color: var(--ink-3); font-weight: 600; }
+  .f:hover { border-color: var(--line); }
+  .f.on { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  .f.on .n { color: inherit; opacity: 0.75; }
+  .f.on .roundel { box-shadow: 0 0 0 2px var(--paper); }
+  .count { color: var(--ink-3); font-size: 0.95rem; margin: 0 0 28px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
   .grid > :global([hidden]) { display: none; }
 </style>

@@ -38,13 +38,12 @@ const hours = (min: number) => `${Math.floor(min / 60)} h ${String(Math.round((m
               <p class="meta num">{b.chapters.length - 1} chapitres et des épilogues · {Math.round(words / 1000)} 000 mots · environ {hours(readingMinutes(words))} de lecture</p>
               <a class="btn primary" href={chapterUrl(b.slug, b.chapters[0].slug, lang)}>Commencer la lecture<Icon name="arrow-e" /></a>
 
-              <h3 class="label toc-title">Sommaire</h3>
-              <ol class="toc">
+              <h3 class="toc-title">Sommaire</h3>
+              <ol class="route toc" style="--line: var(--l-write)">
                 {b.chapters.map((c) => (
                   <li>
                     <a href={chapterUrl(b.slug, c.slug, lang)}>
-                      <span class="n num">{/^Chapitre/.test(c.data.title) ? String(c.data.number).padStart(2, '0') : ''}</span>
-                      <span class="ct">{c.data.title}</span>
+                                            <span class="ct">{c.data.title}</span>
                       <span class="rt num">{readingMinutes(c.data.words)} min</span>
                     </a>
                   </li>
@@ -57,8 +56,8 @@ const hours = (min: number) => `${Math.floor(min / 60)} h ${String(Math.round((m
 
       {extras.map((x) => (
         <a class="extra card" href={chapterUrl(x.slug, x.chapters[0].slug, lang)}>
-          <span class="extra-kind">Un texte à part · {x.data.genre}</span>
           <h2>{x.data.title}</h2>
+          <p class="extra-kind">Un texte à part · {x.data.genre}</p>
           <div class="pitch"><x.Pitch /></div>
           <span class="meta go"><span class="num">{readingMinutes(x.chapters[0].data.words)}</span> min de lecture · Lire<Icon name="arrow-e" /></span>
         </a>
@@ -68,25 +67,29 @@ const hours = (min: number) => `${Math.floor(min / 60)} h ${String(Math.round((m
 </Base>
 
 <style>
+  h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); }
   .book { display: grid; grid-template-columns: 280px 1fr; gap: 56px; align-items: start; }
   .book-cover { position: sticky; top: 104px; }
-  .part { color: var(--ink-3); font-style: italic; font-size: 0.7em; margin-left: 0.3em; }
-  .pitch { font-family: var(--serif); font-size: 1.2rem; line-height: 1.6; max-width: 62ch; }
+  .book h2 { font-size: clamp(2rem, 3.6vw, 2.8rem); }
+  .part { color: var(--ink-3); font-size: 1.25rem; font-weight: 600; margin-left: 0.3em; }
+  .pitch { font-size: 1.16rem; line-height: 1.65; max-width: 62ch; }
   .pitch :global(p:last-child) { margin-bottom: 0.6em; }
-  .meta { color: var(--ink-3); font-size: 0.92rem; margin-bottom: 22px; }
-  .toc-title { margin: 48px 0 10px; }
-  .toc { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); max-width: 620px; }
-  .toc a { display: grid; grid-template-columns: 44px 1fr auto; align-items: baseline; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--line); text-decoration: none; transition: background 0.2s, padding 0.3s var(--ease); }
-  .toc a:hover { background: var(--paper-2); padding-left: 10px; }
-  .n { color: var(--accent); font-size: 0.9rem; font-weight: 600; }
-  .ct { font-family: var(--serif); font-size: 1.15rem; }
-  .rt { color: var(--ink-3); font-size: 0.88rem; }
-  .extra { display: block; margin: 72px 0 0 336px; max-width: 620px; padding: 28px 30px; text-decoration: none; transition: border-color 0.2s, transform 0.3s var(--ease); }
-  .extra:hover { border-color: var(--accent); transform: translateY(-2px); color: inherit; }
-  .extra-kind { color: var(--accent); font-weight: 600; font-size: 0.9rem; }
-  .extra h2 { margin-top: 6px; }
-  .extra .pitch { font-size: 1.1rem; }
-  .go { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--accent); font-weight: 600; }
+  .meta { color: var(--ink-3); font-size: 0.95rem; margin-bottom: 22px; }
+  .toc-title { margin: 56px 0 18px; font-size: 1.5rem; }
+  .toc { max-width: 620px; }
+  .toc > li { padding-bottom: 0; }
+  .toc > li::before { top: 13px; }
+  .toc a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 8px 10px 0; text-decoration: none; border-bottom: 1.5px solid var(--rule); }
+  .toc > li:last-child a { border-bottom: 0; }
+  .toc a:hover .ct { text-decoration: underline; text-decoration-color: var(--l-write); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+  .ct { font-size: 1.08rem; font-weight: 600; }
+  .rt { color: var(--ink-3); font-size: 0.9rem; flex: none; }
+  .extra { display: block; margin: 80px 0 0 336px; max-width: 620px; padding: 28px 30px; text-decoration: none; border-left: var(--stroke) solid var(--l-write); transition: border-color 0.2s; }
+  .extra:hover { border-color: var(--ink); border-left-color: var(--l-write); }
+  .extra h2 { margin: 0 0 4px; font-size: 1.9rem; }
+  .extra-kind { color: var(--ink-3); font-weight: 600; font-size: 0.95rem; margin: 0 0 14px; }
+  .extra .pitch { font-size: 1.06rem; }
+  .go { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--ink); font-weight: 650; }
   @media (max-width: 860px) {
     .book { grid-template-columns: 1fr; gap: 32px; }
     .book-cover { position: static; max-width: 220px; }

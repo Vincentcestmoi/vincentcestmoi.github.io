@@ -1,0 +1,376 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T22:15:05.081363+00:00",
+  "title": "Design System: Vincent Bruneau, portfolio",
+  "extensions": {
+    "colorMeta": {
+      "signal-white": {
+        "role": "neutral",
+        "displayName": "Signal White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#57575b",
+          "#939395",
+          "#cfcfd0",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "platform-grey": {
+        "role": "neutral",
+        "displayName": "Platform Grey",
+        "canonical": "#f3f3ef",
+        "tonalRamp": [
+          "#535356",
+          "#8c8c8c",
+          "#c5c5c3",
+          "#f3f3ef",
+          "#f6f6f3",
+          "#f9f9f7",
+          "#fcfcfb",
+          "#fefefd"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "#16181d",
+        "tonalRamp": [
+          "#111217",
+          "#131419",
+          "#15161b",
+          "#16181d",
+          "#505256",
+          "#8a8c8e",
+          "#bebec0",
+          "#e8e8e8"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#3d414a",
+        "tonalRamp": [
+          "#1d1e24",
+          "#282a32",
+          "#34373f",
+          "#3d414a",
+          "#6e7077",
+          "#9ea0a4",
+          "#c9cacc",
+          "#ececed"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#5c6069",
+        "tonalRamp": [
+          "#26272e",
+          "#393c43",
+          "#4d5058",
+          "#5c6069",
+          "#85888e",
+          "#aeb0b4",
+          "#d1d2d5",
+          "#efeff0"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#dcdcd5",
+        "tonalRamp": [
+          "#4d4d4e",
+          "#80807e",
+          "#b3b3ae",
+          "#dcdcd5",
+          "#e5e5e0",
+          "#eeeeea",
+          "#f5f5f3",
+          "#fcfcfb"
+        ]
+      },
+      "line-education": {
+        "role": "secondary",
+        "displayName": "Education Yellow",
+        "canonical": "#ffcd00",
+        "tonalRamp": [
+          "#57480e",
+          "#937809",
+          "#cfa704",
+          "#ffcd00",
+          "#ffda40",
+          "#ffe680",
+          "#fff1b8",
+          "#fffae6"
+        ]
+      },
+      "line-projects": {
+        "role": "secondary",
+        "displayName": "Projects Green",
+        "canonical": "#00814f",
+        "tonalRamp": [
+          "#0a3126",
+          "#074e34",
+          "#036a43",
+          "#00814f",
+          "#40a07b",
+          "#80c0a7",
+          "#b8dcce",
+          "#e6f2ed"
+        ]
+      },
+      "line-jobs": {
+        "role": "secondary",
+        "displayName": "Jobs Blue",
+        "canonical": "#003ca6",
+        "tonalRamp": [
+          "#0a1d40",
+          "#072864",
+          "#033389",
+          "#003ca6",
+          "#406dbc",
+          "#809ed2",
+          "#b8c8e6",
+          "#e6ecf6"
+        ]
+      },
+      "line-volunteering": {
+        "role": "secondary",
+        "displayName": "Volunteering Magenta",
+        "canonical": "#be418d",
+        "tonalRamp": [
+          "#441e38",
+          "#6f2a57",
+          "#9b3775",
+          "#be418d",
+          "#ce70aa",
+          "#dea0c6",
+          "#edcadf",
+          "#f8ecf4"
+        ]
+      },
+      "line-writing": {
+        "role": "secondary",
+        "displayName": "Writing Orange",
+        "canonical": "#f28e42",
+        "tonalRamp": [
+          "#533522",
+          "#8c552d",
+          "#c57539",
+          "#f28e42",
+          "#f5aa71",
+          "#f8c6a0",
+          "#fbdfca",
+          "#fef4ec"
+        ]
+      },
+      "line-software": {
+        "role": "secondary",
+        "displayName": "Software Sky",
+        "canonical": "#2f9fd0",
+        "tonalRamp": [
+          "#193a4c",
+          "#215e7b",
+          "#2982aa",
+          "#2f9fd0",
+          "#63b7dc",
+          "#97cfe8",
+          "#c5e4f2",
+          "#eaf5fa"
+        ]
+      },
+      "line-simulation": {
+        "role": "secondary",
+        "displayName": "Simulation Brown",
+        "canonical": "#8d653d",
+        "tonalRamp": [
+          "#352920",
+          "#543e2b",
+          "#745435",
+          "#8d653d",
+          "#aa8c6e",
+          "#c6b29e",
+          "#dfd4c9",
+          "#f4f0ec"
+        ]
+      },
+      "link": {
+        "role": "tertiary",
+        "displayName": "Link Blue",
+        "canonical": "#003ca6",
+        "tonalRamp": [
+          "#0a1d40",
+          "#072864",
+          "#033389",
+          "#003ca6",
+          "#406dbc",
+          "#809ed2",
+          "#b8c8e6",
+          "#e6ecf6"
+        ]
+      },
+      "rust-text": {
+        "role": "tertiary",
+        "displayName": "Rust Text",
+        "canonical": "#b8561a",
+        "tonalRamp": [
+          "#422416",
+          "#6c3617",
+          "#964819",
+          "#b8561a",
+          "#ca8053",
+          "#dcaa8c",
+          "#ebd0bf",
+          "#f8eee8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Nom et titres de page."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Titres de section, avec pastille de ligne."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Projets, postes, stations."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texte courant et lecture des chapitres."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Dates, cadres, métadonnées."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Tracé de la carte, survols."
+      },
+      {
+        "name": "draw",
+        "value": "1.4s",
+        "purpose": "La ligne de la carte se dessine une fois ; coupé en mouvement réduit."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "tablet",
+        "value": "900px"
+      },
+      {
+        "name": "map",
+        "value": "1080px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Action principale : écrire, commencer la lecture.",
+      "html": "<a class=\"ds-btn ds-btn-primary\" href=\"#\">M’écrire <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 24px;border-radius:999px;font:650 1rem/1.1 'Public Sans Variable',system-ui,sans-serif;text-decoration:none;border:2px solid #16181d;cursor:pointer;transition:background .2s,color .2s}.ds-btn-primary{background:#16181d;color:#fff}.ds-btn-primary:hover{background:#15234a}.ds-btn:focus-visible{outline:3px solid #003ca6;outline-offset:3px}.ds-btn:active{transform:scale(.98)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Action secondaire : copier l’adresse.",
+      "html": "<button class=\"ds-btn2\">Copier l’adresse</button>",
+      "css": ".ds-btn2{min-height:48px;padding:12px 24px;border-radius:999px;font:650 1rem/1.1 'Public Sans Variable',system-ui,sans-serif;border:2px solid #16181d;background:transparent;color:#16181d;cursor:pointer}.ds-btn2:hover{background:#16181d;color:#fff}.ds-btn2:focus-visible{outline:3px solid #003ca6;outline-offset:3px}.ds-btn2:active{transform:scale(.98)}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Thème (avec pastille) ou outil (contour).",
+      "html": "<span class=\"ds-chip\"><i style=\"background:#00814f\"></i>Optimisation</span> <span class=\"ds-chip ds-out\">Gurobi</span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:6px;font:600 .82rem/1 'Public Sans Variable',system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:#f3f3ef;color:#3d414a}.ds-chip i{width:9px;height:9px;border-radius:50%}.ds-out{background:transparent;border:1.5px solid #dcdcd5}"
+    },
+    {
+      "name": "Filter",
+      "kind": "chip",
+      "description": "Filtre de projets par ligne.",
+      "html": "<button class=\"ds-f\"><i style=\"background:#003ca6\"></i>Algorithmique <b>6</b></button> <button class=\"ds-f ds-on\"><i style=\"background:#fff\"></i>Tout <b>11</b></button>",
+      "css": ".ds-f{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:8px 16px 8px 14px;border-radius:999px;border:2px solid #dcdcd5;background:#fff;color:#16181d;font:650 .95rem 'Public Sans Variable',system-ui,sans-serif;cursor:pointer}.ds-f i{width:12px;height:12px;border-radius:50%}.ds-f b{color:#5c6069;font-weight:600}.ds-f:hover{border-color:#003ca6}.ds-on{background:#16181d;color:#fff;border-color:#16181d}.ds-on b{color:#fff}.ds-f:focus-visible{outline:3px solid #003ca6;outline-offset:3px}"
+    },
+    {
+      "name": "Route",
+      "kind": "custom",
+      "description": "Itinéraire vertical : une ligne de couleur et ses stations.",
+      "html": "<ol class=\"ds-route\"><li><b>2023 – 2026</b><span>Licence Maths-Info</span></li><li><b>2026 – 2027</b><span>M1 Optimisation</span></li><li class=\"ds-t\"><b>Mai 2027</b><span>Stage</span></li></ol>",
+      "css": ".ds-route{list-style:none;margin:0;padding:0;position:relative;font-family:'Public Sans Variable',system-ui,sans-serif}.ds-route:before{content:'';position:absolute;left:18px;top:6px;bottom:6px;width:8px;border-radius:99px;background:#ffcd00}.ds-route li{position:relative;padding:0 0 28px 44px;display:flex;flex-direction:column}.ds-route li:before{content:'';position:absolute;left:11px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid #16181d;box-sizing:border-box}.ds-route li.ds-t:before{width:30px;height:30px;left:7px;background:#ffcd00;border-width:8px}.ds-route span{color:#3d414a}"
+    },
+    {
+      "name": "Project Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Carte de projet : bandeau de couleurs de ses thèmes, illustration, texte.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-l\"><span style=\"background:#00814f\"></span><span style=\"background:#003ca6\"></span></div><div class=\"ds-art\"></div><div class=\"ds-b\"><p>2025 · Projet de L3</p><h3><a href=\"#\">Tournées de soins à domicile</a></h3></div></article>",
+      "css": ".ds-card{border:1.5px solid #dcdcd5;border-radius:14px;overflow:hidden;background:#fff;max-width:340px;font-family:'Public Sans Variable',system-ui,sans-serif}.ds-card:hover{border-color:#16181d}.ds-card:focus-within{outline:3px solid #003ca6;outline-offset:3px}.ds-l{display:flex;height:8px}.ds-l span{flex:1}.ds-art{height:120px;background:#f3f3ef}.ds-b{padding:20px 22px}.ds-b p{margin:0 0 6px;color:#5c6069;font-size:.88rem;font-weight:600}.ds-b h3{margin:0;font:650 1.35rem/1.2 'Bricolage Grotesque Variable',system-ui,sans-serif}.ds-b a{color:inherit;text-decoration:none}.ds-b a:hover{text-decoration:underline}"
+    },
+    {
+      "name": "Section Heading",
+      "kind": "custom",
+      "description": "Titre de section avec pastille de ligne.",
+      "html": "<h2 class=\"ds-h\"><i></i>Projets phares</h2>",
+      "css": ".ds-h{display:flex;align-items:center;gap:20px;font:700 clamp(2.1rem,4.4vw,3.5rem)/1.04 'Bricolage Grotesque Variable',system-ui,sans-serif;letter-spacing:-.025em;color:#16181d;margin:0}.ds-h i{width:.55em;height:.55em;border-radius:50%;background:#00814f}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Le plan de réseau",
+    "overview": "Le site se lit comme la signalétique d'un réseau de transport : un fond blanc, de l'encre, et des lignes de couleur dont le sens ne change jamais. La formation est la ligne jaune, les projets la verte, les emplois la bleue, l'engagement la magenta, l'écriture l'orange. Le parcours mène à un terminus : le stage, avec sa date et un bouton pour écrire.",
+    "keyCharacteristics": [
+      "des lignes épaisses (8 px) et des stations rondes cerclées d'encre ;",
+      "une couleur par type de contenu, la même partout ;",
+      "une typographie de signalétique : Bricolage Grotesque pour les titres, Public Sans pour le texte ;",
+      "aucun dégradé, aucune ombre, aucun effet de lueur."
+    ],
+    "rules": [
+      {
+        "name": "The One Meaning Rule",
+        "body": "Une couleur de ligne désigne toujours le même type de contenu. On ne l'emploie jamais comme simple décoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Yellow Is Not Text Rule",
+        "body": "Le jaune n'est jamais une couleur de texte. Il sert de trait, de pastille ou d'aplat sous du texte encre.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Eyebrow Rule",
+        "body": "Pas de surtitre, pas de numérotation 01/02, pas de libellé en capitales monospace. Le titre suffit.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do : donner à chaque nouveau type de contenu sa propre ligne et la garder partout.",
+      "Do : garder le contact (date de stage et bouton) visible dès le premier écran.",
+      "Do : vérifier chaque page à 390 px et à 1440 px."
+    ],
+    "donts": [
+      "Don't : ajouter des ombres, des dégradés ou des lueurs.",
+      "Don't : utiliser une couleur de ligne pour décorer.",
+      "Don't : écrire du texte en jaune.",
+      "Don't : faire des trios de cartes identiques, des badges ou des surtitres."
+    ]
+  }
+}

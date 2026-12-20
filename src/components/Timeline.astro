@@ -1,44 +1,32 @@
 ---
-// Frise d'entrées de src/content/parcours/ ; le corps Markdown de chaque entrée est la description.
+// Une ligne du réseau : les entrées de src/content/parcours/ en stations, de la plus récente à la plus ancienne.
+// Le corps Markdown de chaque entrée est la description.
 import { render, type CollectionEntry } from 'astro:content';
-interface Props { items: CollectionEntry<'parcours'>[]; compact?: boolean }
-const { items, compact = false } = Astro.props;
+interface Props { items: CollectionEntry<'parcours'>[]; line: string; label?: string }
+const { items, line, label } = Astro.props;
 const rows = await Promise.all(items.map(async (it) => ({ ...it, Content: it.body?.trim() ? (await render(it)).Content : null })));
 ---
-<ol class:list={['timeline', { compact }]}>
+<ol class="route timeline" style={`--line:${line}`} aria-label={label}>
   {rows.map((it) => (
     <li>
       <p class="when num">{it.data.period}</p>
-      <div class="what">
-        <h3>{it.data.title} {it.data.tag && <span class="chip">{it.data.tag}</span>}</h3>
-        <p class="where">{it.data.place}</p>
-        {it.Content && <div class="desc"><it.Content /></div>}
-        {it.data.highlight && <p class="hl">{it.data.highlight}</p>}
-      </div>
+      <h3>{it.data.title}{it.data.tag && <span class="chip">{it.data.tag}</span>}</h3>
+      <p class="where">{it.data.place}</p>
+      {it.Content && <div class="desc"><it.Content /></div>}
+      {it.data.highlight && <p class="hl">{it.data.highlight}</p>}
     </li>
   ))}
 </ol>
 
 <style>
-  .timeline { --col: 180px; --gap: 36px; list-style: none; margin: 0; padding: 0; position: relative; }
-  .timeline.compact { --col: 112px; --gap: 28px; }
-  .timeline::before { content: ''; position: absolute; left: var(--col); top: 10px; bottom: 10px; width: 1px; background: var(--line); }
-  .timeline > li { display: grid; grid-template-columns: var(--col) 1fr; gap: 0 var(--gap); padding: 0 0 36px; position: relative; }
-  .timeline > li::after { content: ''; position: absolute; left: calc(var(--col) - 5px); top: 9px; width: 11px; height: 11px; border-radius: 50%; background: var(--paper); border: 2px solid var(--accent); }
-  .timeline > li:last-child { padding-bottom: 0; }
-  .when { color: var(--ink-3); margin: 3px 0 0; text-align: right; padding-right: 14px; font-size: 0.9rem; line-height: 1.4; }
-  h3 { margin: 0 0 2px; font-size: 1.25rem; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .where { color: var(--accent); font-weight: 500; margin: 0 0 8px; font-size: 0.95rem; }
+  .timeline > li { padding-bottom: 44px; }
+  .when { margin: 0 0 4px; font-size: 0.95rem; font-weight: 650; color: var(--ink-2); line-height: 1.3; }
+  h3 { margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+  .where { margin: 0 0 10px; font-weight: 600; color: var(--ink); }
   .desc { color: var(--ink-2); max-width: 64ch; }
   .desc :global(p) { margin: 0 0 8px; }
-  .desc :global(ul) { margin: 4px 0 10px; padding-left: 1.1em; font-size: 0.95rem; }
+  .desc :global(ul) { margin: 6px 0 10px; padding-left: 1.1em; }
   .desc :global(li) { margin: 0 0 4px; }
-  .desc :global(li::marker) { color: var(--accent); }
-  .hl { display: inline-block; margin: 4px 0 0; font-weight: 600; font-size: 0.92rem; background: color-mix(in srgb, var(--accent-2) 12%, transparent); color: var(--accent-2); padding: 4px 10px; border-radius: 6px; }
-  @media (max-width: 720px) {
-    .timeline::before { left: 5px; }
-    .timeline > li { grid-template-columns: 1fr; padding-left: 28px; }
-    .timeline > li::after { left: 0; }
-    .when { text-align: left; margin-bottom: 4px; padding: 0; }
-  }
+  .desc :global(li::marker) { color: var(--ink-3); }
+  .hl { display: inline-block; margin: 6px 0 0; padding: 6px 12px; border-radius: 6px; font-weight: 650; background: color-mix(in srgb, var(--line) 22%, var(--paper)); color: var(--ink); }
 </style>

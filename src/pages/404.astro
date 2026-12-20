@@ -5,6 +5,7 @@ import { ui, url } from '../i18n';
 <Base lang="fr" title="404">
   <section class="section">
     <div class="container narrow nf">
+      <div class="dead" aria-hidden="true"><span></span><i></i></div>
       <h1>Aucune solution réalisable.</h1>
       <p class="code num">Erreur 404 : le problème est infaisable.</p>
       <p class="lead">{ui.notFound.fr}</p>
@@ -12,4 +13,4 @@ import { ui, url } from '../i18n';
     </div>
   </section>
 </Base>
-<style>.nf { padding: 8vh 0; } .nf p a { margin: 4px 6px 0 0; } .code { color: var(--ink-3); margin-top: -0.2em; }</style>
+<style>.nf { padding: 8vh 0; } .dead { display: flex; align-items: center; margin-bottom: 40px; } .dead span { width: 160px; height: var(--stroke); border-radius: 99px; background: var(--l-edu); } .dead i { width: 26px; height: 26px; margin-left: 10px; border-radius: 50%; border: 5px dashed var(--ink-3); } .nf p a { margin: 4px 6px 0 0; } .code { color: var(--ink-3); margin-top: -0.2em; }</style>

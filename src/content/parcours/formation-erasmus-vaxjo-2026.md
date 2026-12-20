@@ -5,6 +5,9 @@ period: Janv. — juin 2026
 title: Semestre d’échange Erasmus+
 place: Linnaeus University · Växjö, Suède
 tag: International
+station:
+  name: Växjö, Suède
+  detail: Erasmus+ · 2026
 ---
 
 Un semestre entièrement en anglais, qui m’a apporté du travail d’équipe, du Java, du machine learning et de la cybersécurité.

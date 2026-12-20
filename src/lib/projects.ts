@@ -11,6 +11,16 @@ export async function getProjects(lang: Lang): Promise<Project[]> {
     .sort((a, b) => b.data.order - a.data.order);
 }
 
+// Chaque thème est une ligne du réseau, avec sa couleur.
+export const themeColors: Record<Project['data']['themes'][number], string> = {
+  optimisation: 'var(--l-proj)',
+  algorithms: 'var(--l-job)',
+  software: '#2f9fd0',
+  games: 'var(--l-write)',
+  data: 'var(--l-vol)',
+  simulation: '#8d653d',
+};
+
 export const themeLabels: Record<Project['data']['themes'][number], { fr: string; en: string }> = {
   optimisation: { fr: 'Optimisation', en: 'Optimisation' },
   algorithms: { fr: 'Algorithmique', en: 'Algorithms' },

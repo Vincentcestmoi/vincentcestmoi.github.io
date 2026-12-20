@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import Motif from '../components/Motif.astro';
 import { Image } from 'astro:assets';
 import { type Lang, tr, ui, url, projectUrl } from '../i18n';
-import { type Project, getProjects, themeLabels } from '../lib/projects';
+import { type Project, getProjects, themeLabels, themeColors } from '../lib/projects';
 import Icon from '../components/Icon.astro';
 import { ordered } from '../lib/content';
 
@@ -23,14 +23,15 @@ const all = await getProjects(lang);
 const i = all.findIndex((p) => p.slug === project.slug);
 const prev = all[i - 1];
 const next = all[i + 1];
+const lineColor = themeColors[d.themes[0] ?? 'optimisation'];
 ---
 <Base lang={lang} title={d.title} description={d.summary}>
-  <article class="section">
+  <article class="section" style={`--line: ${lineColor}`}>
     <div class="container">
       <a class="back" href={url('projects', lang)}><Icon name="arrow-w" />{tr(ui.backToProjects, lang)}</a>
       <header class="phead">
         <div>
-          <ul class="tags">{d.themes.map((t) => <li class="chip">{tr(themeLabels[t], lang)}</li>)}</ul>
+          <ul class="tags" aria-label="Thèmes">{d.themes.map((t) => <li class="chip"><span class="roundel" style={`--line:${themeColors[t]}`} aria-hidden="true"></span>{tr(themeLabels[t], lang)}</li>)}</ul>
           <h1>{d.title}</h1>
           <p class="lead">{d.summary}</p>
         </div>
@@ -69,7 +70,7 @@ const next = all[i + 1];
         </div>
       </div>
 
-      <nav class="pn" aria-label="Projets">
+      <nav class="pn" aria-label="Projets" style={`--line: ${lineColor}`}>
         {prev ? <a class="pn-a" href={projectUrl(prev.slug, lang)}><span><Icon name="arrow-w" />{tr(ui.prev, lang)}</span><strong>{prev.data.title}</strong></a> : <span />}
         {next ? <a class="pn-a right" href={projectUrl(next.slug, lang)}><span>{tr(ui.next, lang)}<Icon name="arrow-e" /></span><strong>{next.data.title}</strong></a> : <span />}
       </nav>
@@ -79,17 +80,18 @@ const next = all[i + 1];
 
 <style>
   .phead { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: center; margin-bottom: 56px; }
+  .tags .roundel { width: 9px; height: 9px; }
   .tags { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 16px; flex-wrap: wrap; }
   h1 { font-size: clamp(2.2rem, 4.6vw, 3.4rem); }
-  .art { padding: 32px; background: var(--paper-2); }
+  .art { padding: 32px; background: var(--paper-2); border: 0; }
   .art.photo { padding: 0; overflow: hidden; }
   .art.photo :global(img) { width: 100%; height: auto; display: block; aspect-ratio: 16 / 10; object-fit: cover; }
   .gallery { margin-top: 3em; }
   .gallery figure { margin: 0 0 28px; }
-  .gallery :global(img) { width: 100%; height: auto; border-radius: var(--radius-sm); border: 1px solid var(--line); }
+  .gallery :global(img) { width: 100%; height: auto; border-radius: var(--radius-sm); border: 1.5px solid var(--rule); }
   .gallery figcaption { color: var(--ink-3); margin-top: 8px; font-size: 0.88rem; line-height: 1.5; }
   .layout { display: grid; grid-template-columns: 260px 1fr; gap: 56px; align-items: start; }
-  .facts { position: sticky; top: 96px; padding: 20px 22px; }
+  .facts { position: sticky; top: 96px; padding: 20px 22px; border-top: var(--stroke) solid var(--line); }
   dl { margin: 0; display: grid; gap: 18px; }
   dt { font-weight: 600; color: var(--ink-3); font-size: 0.85rem; margin-bottom: 4px; }
   dd { margin: 0; font-size: 0.95rem; }

@@ -1,0 +1,126 @@
+---
+// Le plan de l'accueil : la ligne jaune de la formation, l'embranchement vert des projets phares,
+// et le terminus « stage ». Les traits sont en SVG ; tous les textes sont du HTML (liens, lecture d'écran).
+// Sous 900 px, le plan devient un itinéraire vertical.
+import Icon from './Icon.astro';
+import { type Lang, url, projectUrl } from '../i18n';
+import type { CollectionEntry } from 'astro:content';
+import type { Project } from '../lib/projects';
+
+interface Props {
+  lang: Lang;
+  stations: CollectionEntry<'parcours'>[]; // formations, de la plus ancienne à la plus récente
+  featured: Project[];
+  projectCount: number;
+  terminus: { date: string; detail: string; email?: string };
+}
+const { lang, stations, featured, projectCount, terminus } = Astro.props;
+
+// Géométrie, dans l'espace du viewBox (W × H).
+const W = 1240, H = 300, Y = 86, GY = 204;
+const x0 = 90, xT = 800;
+const step = (xT - x0) / stations.length;
+const sx = stations.map((_, i) => x0 + i * step);
+const bx = sx[Math.min(1, sx.length - 1)];          // l'embranchement part de la 2ᵉ station
+const pFirst = bx + 130, pLast = xT - 60;
+const px = featured.map((_, i) => pFirst + i * ((pLast - pFirst) / Math.max(1, featured.length - 1)));
+const gEnd = pLast + 50;
+const pct = (x: number) => `${(x / W) * 100}%`;
+const pctY = (y: number) => `${(y / H) * 100}%`;
+const short = (t: string) => t.split('\u202f:')[0];
+---
+<div class="network">
+  <!-- Plan horizontal (écrans larges) -->
+  <div class="map" aria-hidden="false">
+    <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path class="trace edu" d={`M${x0} ${Y} H${xT}`} pathLength="1" />
+      <path class="trace proj" d={`M${bx} ${Y} V${GY - 40} Q${bx} ${GY} ${bx + 40} ${GY} H${gEnd}`} pathLength="1" />
+      {sx.map((x) => <circle class="stop" cx={x} cy={Y} r="11" />)}
+      {px.map((x) => <circle class="stop" cx={x} cy={GY} r="9" />)}
+      <circle class="end" cx={xT} cy={Y} r="20" />
+      <circle class="end-core" cx={xT} cy={Y} r="9" />
+    </svg>
+
+    <ol class="labels" aria-label="Parcours">
+      {stations.map((s, i) => (
+        <li class="lab" style={`left:${pct(sx[i])};top:${pctY(Y - 22)}`}>
+          <strong>{s.data.station?.name ?? s.data.title}</strong>
+          <span class="num">{(s.data.station?.detail ?? s.data.period).split(' · ').map((part, j) => <>{j > 0 && ' · '}<span class="nw">{part}</span></>)}</span>
+        </li>
+      ))}
+    </ol>
+    <ul class="labels" aria-label="Projets phares">
+      {featured.map((p, i) => (
+        <li class="lab below" style={`left:${pct(px[i])};top:${pctY(GY + 20)}`}>
+          <a href={projectUrl(p.slug, lang)}><strong>{short(p.data.title)}</strong></a>
+          <span class="num">{p.data.year}</span>
+        </li>
+      ))}
+    </ul>
+
+    <div class="term" style={`left:${pct(xT + 52)};top:${pctY(Y)}`}>
+      <p class="t-title">Stage<br />dès le {terminus.date}</p>
+      <p class="t-detail">{terminus.detail}</p>
+      {terminus.email && <a class="btn primary" href={`mailto:${terminus.email}`}>M’écrire<Icon name="arrow-e" /></a>}
+    </div>
+  </div>
+
+  <!-- Itinéraire vertical (téléphones) -->
+  <ol class="route phone" style="--line: var(--l-edu)" aria-label="Parcours">
+    {stations.map((s) => (
+      <li><strong>{s.data.station?.name ?? s.data.title}</strong><span class="num">{s.data.station?.detail ?? s.data.period}</span></li>
+    ))}
+    <li class="terminus-stop terminus">
+      <strong class="t-title">Stage dès le {terminus.date}</strong>
+      <span>{terminus.detail}</span>
+      {terminus.email && <a class="btn primary" href={`mailto:${terminus.email}`}>M’écrire<Icon name="arrow-e" /></a>}
+    </li>
+  </ol>
+</div>
+
+<style>
+  .network { margin-top: clamp(28px, 4vw, 48px); }
+  .map { position: relative; aspect-ratio: 1240 / 300; }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .trace { stroke-width: 14; }
+  .trace.edu { stroke: var(--l-edu); }
+  .trace.proj { stroke: var(--l-proj); stroke-width: 11; }
+  .stop { fill: var(--paper); stroke: var(--ink); stroke-width: 5; }
+  .end { fill: var(--ink); }
+  .end-core { fill: var(--l-edu); }
+
+  /* Le tracé se dessine une fois, de la première station au terminus. */
+  @media (prefers-reduced-motion: no-preference) {
+    .trace { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s var(--ease) 0.15s forwards; }
+    .trace.proj { animation-delay: 0.9s; animation-duration: 1.1s; }
+    .end-core { transform-box: fill-box; transform-origin: center; transform: scale(0); animation: fill 0.5s var(--ease) 1.35s forwards; }
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes fill { to { transform: scale(1); } }
+
+  .labels { list-style: none; margin: 0; padding: 0; }
+  .lab { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; text-align: center; line-height: 1.25; width: 14%; }
+  .lab.below { transform: translate(-50%, 0); width: 15%; }
+  .lab strong { font-weight: 700; font-size: 1.02rem; }
+  .lab span { font-size: 0.92rem; color: var(--ink-2); }
+  .lab .nw { white-space: nowrap; font-size: inherit; color: inherit; }
+  .lab a { text-decoration: none; }
+  .lab a:hover strong, .lab a:focus-visible strong { text-decoration: underline; text-decoration-color: var(--l-proj); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+  .lab.more strong { color: var(--l-proj); }
+  :global([data-theme='dark']) .lab.more strong { color: var(--l-proj); }
+
+  .term { position: absolute; right: 0; transform: translateY(-34px); }
+  .t-title { font: 700 clamp(1.7rem, 2.6vw, 2.4rem)/1 var(--display); letter-spacing: -0.025em; margin: 0 0 10px; }
+  .t-detail { color: var(--ink-2); margin: 0 0 18px; font-size: 1.02rem; }
+
+  .phone { display: none; }
+  .phone li { display: flex; flex-direction: column; }
+  .phone span { color: var(--ink-2); font-size: 0.95rem; }
+  .phone .t-title { font-size: 1.6rem; margin-bottom: 4px; }
+  .phone .btn { margin-top: 16px; align-self: stretch; }
+
+  @media (max-width: 1080px) {
+    .map { display: none; }
+    .phone { display: block; }
+  }
+</style>

@@ -20,7 +20,7 @@ Tout le contenu est en **Markdown** (`.md`, ou `.mdx` pour y insérer des compos
 |---|---|
 | Identité, accroche (corps du fichier), disponibilité, chiffres clés, contact, langues | `src/content/profil/index.md` |
 | Titre et introduction de chaque section de l'accueil ; thèmes de stage (`contact.md`) | `src/content/accueil/*.md` |
-| Formation, emplois, engagement (`group`, tri par `order` décroissant) | `src/content/parcours/*.md` |
+| Formation, emplois, engagement (`group`, tri par `order` décroissant ; `station` = nom court sur le plan de l'accueil) | `src/content/parcours/*.md` |
 | Compétences | `src/content/competences/*.md` |
 | Centres d'intérêt (`icon` : `pawn`, `book`, `chat`, `terminal`) | `src/content/interets/*.md` |
 | Concours & événements | `src/content/evenements/*.md` |
@@ -31,8 +31,13 @@ Tout le contenu est en **Markdown** (`.md`, ou `.mdx` pour y insérer des compos
 | Textes d'interface (menus, boutons) | `src/i18n.ts` |
 | CV PDF | le placer dans `public/` puis renseigner `cvPdf` dans `src/content/profil/index.md` |
 | Couleurs et typographie | `src/styles/global.css` (variables en haut du fichier) |
+| Couleur de chaque thème de projet | `themeColors` dans `src/lib/projects.ts` |
 
 Les champs de chaque dossier sont validés par `src/content.config.ts` : une faute de frappe dans un en-tête fait échouer `npm run build` avec un message clair. Les espaces avant `:` `;` `!` `?` sont rendues insécables automatiquement (`src/lib/typo.mjs`).
+
+## Design
+
+Le site suit un **plan de réseau de transport** : chaque type de contenu est une ligne de couleur (formation jaune, projets vert, emplois bleu, engagement magenta, écriture orange), et le parcours mène au terminus « stage ». Les règles sont dans [`DESIGN.md`](DESIGN.md), le contexte produit dans [`PRODUCT.md`](PRODUCT.md). Titres en Bricolage Grotesque, texte en Public Sans.
 
 ## Mettre en ligne sur GitHub Pages
 
